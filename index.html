@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pinboard JEE V7.1</title><link rel="manifest" href="/manifest.webmanifest"><script src="https://cdn.tailwindcss.com"></script><style>body{margin:0}</style></head><body><div id="root"></div><script type="module">import React, { useState, useEffect, useRef } from 'https://esm.sh/react@18.3.1';
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pinboard JEE V7.2</title><link rel="manifest" href="/manifest.webmanifest"><script src="https://cdn.tailwindcss.com"></script><style>body{margin:0}</style></head><body><div id="root"></div><script type="module">import React, { useState, useEffect, useRef } from 'https://esm.sh/react@18.3.1';
 import { Pin, Plus, Search, ZoomIn, ZoomOut, RotateCcw, Camera, Clipboard, Upload, CheckCircle2, X, Users, Copy, Check, MessageSquare, ThumbsUp, Eye, EyeOff, LayoutGrid, Layers, Share2, BookmarkPlus, Trash2, RotateCw, Contrast, Send, AlertCircle, LogOut, Hand, Sparkles, PanelLeftClose, PanelLeftOpen } from 'https://esm.sh/lucide-react@0.468.0?deps=react@18.3.1';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 const db=createClient('https://iilmqeyzotwxtaomrbwo.supabase.co','sb_publishable_ZI2zdyq1YTCZ3ozRtABu9A_0fH25Rwj');
@@ -35,7 +35,7 @@ function schedule(cards){status('Saving…');queue=queue.catch(()=>{}).then(()=>
 const authorName=()=>cloudUser.user_metadata?.full_name||cloudUser.user_metadata?.name||'Student';
 const imageCache=new Map();
 async function classImage(path){if(!path)return null;if(!imageCache.has(path))imageCache.set(path,URL.createObjectURL(check(await bucket.download(path))));return imageCache.get(path);}
-async function fetchClasses(){const rows=check(await db.from('classes').select('*'));return Promise.all(rows.map(async r=>{const members=check(await db.rpc('class_roster',{cid:r.id}));const cards=check(await db.from('class_cards').select('*').eq('class_id',r.id));const comments=check(await db.from('class_comments').select('*').eq('class_id',r.id));return {id:r.id,name:r.name,description:r.description,code:r.invite_code,members:members.map(m=>m.name),owner_id:r.owner_id,cards:await Promise.all(cards.map(async c=>({...c.data,id:c.id,author:c.author_name,x:c.x,y:c.y,imageUrl:await classImage(c.image_path),comments:comments.filter(m=>m.card_id===c.id).map(m=>({id:m.id,author:m.author_name,text:m.body,upvotes:m.votes,time:new Date(m.created_at).toLocaleString()}))})))};}));}
+async function fetchClasses(){const rows=check(await db.from('classes').select('*'));return Promise.all(rows.map(async r=>{const members=check(await db.rpc('class_roster',{cid:r.id}));const cards=check(await db.from('class_cards').select('*').eq('class_id',r.id));const comments=check(await db.from('class_comments').select('*').eq('class_id',r.id));return {id:r.id,name:r.name,description:r.description,code:r.invite_code,members:members.map(m=>m.name),owner_id:r.owner_id,cards:await Promise.all(cards.map(async c=>({...c.data,id:c.id,user_id:c.user_id,author:c.author_name,x:c.x,y:c.y,imageUrl:await classImage(c.image_path),comments:comments.filter(m=>m.card_id===c.id).map(m=>({id:m.id,author:m.author_name,text:m.body,upvotes:m.votes,time:new Date(m.created_at).toLocaleString()}))})))};}));}
 async function postClass(cid,card){const id=crypto.randomUUID();let path=null;try{if(card.imageUrl){const blob=await compress(card.imageUrl);path=cloudUser.id+'/classes/'+cid+'/'+id+'.webp';check(await bucket.upload(path,blob,{contentType:blob.type}));}const data={...card};delete data.imageUrl;delete data.solutionImage;delete data.comments;check(await db.from('class_cards').insert({id,class_id:cid,user_id:cloudUser.id,author_name:authorName(),data,image_path:path,x:card.x,y:card.y}));}catch(e){if(path)await bucket.remove([path]);throw e;}}
 
 function Gate(){const [state,setState]=useState('Loading…');const [ready,setReady]=useState(false);useEffect(()=>{(async()=>{try{const session=check(await db.auth.getSession()).session;if(!session){setState('Sign in');return;}cloudUser=session.user;initialCards=await loadCards();setReady(true);}catch(e){setState('Unable to load: '+e.message);}})();},[]);return ready?h(React.Fragment,null,h('div',{style:{position:'fixed',bottom:8,right:8,zIndex:99999,background:'#2D2926',color:'white',padding:8,borderRadius:8,fontSize:12}},h('span',{id:'cloud-status'},'Cloud connected'), ' · ',h('button',{onClick:async()=>{try{await queue;check(await db.auth.signOut());location.reload();}catch(e){alert(e.message);}}},'Sign out')),h(App)):h('main',{style:{minHeight:'100vh',background:'#2D2926',color:'#F7EFE2',display:'grid',placeContent:'center',gap:20,textAlign:'center'}},h('h1',{style:{fontSize:32}},'Pinboard JEE'),h('p',null,state),h('button',{style:{background:'#fff',color:'#222',padding:14,borderRadius:10},onClick:async()=>{try{check(await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}}));}catch(e){setState(e.message);}}},'Continue with Google'));}
@@ -462,7 +462,7 @@ function App() {
     // ============================================================================
     // CRUD & CLASS SYNC OPERATIONS (SUPPORTS SINGLE & MULTI-QUESTION BATCHES)
     // ============================================================================
-    const handleAddErrorsBatch = (itemsArray, targetClassId = null) => {
+    const handleAddErrorsBatch = async (itemsArray, targetClassId = null) => {
         if (!itemsArray || itemsArray.length === 0)
             return;
         const createdPersonalCards = [];
@@ -488,6 +488,7 @@ function App() {
                     author: 'You',
                     subject: newCard.subject,
                     chapter: newCard.chapter,
+                    subtopic: newCard.subtopic,
                     mistakeType: newCard.mistakeType,
                     pinStyle: newCard.pinStyle,
                     imageUrl: newCard.imageUrl,
@@ -500,13 +501,15 @@ function App() {
                 });
             }
         });
+        if(targetClassId && !activeCls) throw Error("Class not available; reopen the class and retry.");
+        if(targetClassId){classBusy.current++;try{for(const card of createdClassCards)await postClass(targetClassId,card);await refreshClasses();}finally{classBusy.current--;}}
         setErrors((prev) => [...createdPersonalCards, ...prev]);
         if (createdPersonalCards[0]) {
             setJustPinnedId(createdPersonalCards[0].id);
             setTimeout(() => setJustPinnedId(null), 850);
         }
         if (targetClassId && createdClassCards.length > 0) {
-            classAction(async()=>{for(const card of createdClassCards)await postClass(targetClassId,card);});
+
             showToast(createdClassCards.length > 1
                 ? `Pinned ${createdClassCards.length} questions to Class Board + synced to your Corkboard & Vault!`
                 : 'Pinned to Class Board + synced to your Corkboard & Vault!');
@@ -632,6 +635,7 @@ function App() {
             id: crypto.randomUUID(),
             subject: classCard.subject,
             chapter: classCard.chapter,
+            subtopic: classCard.subtopic,
             mistakeType: classCard.mistakeType,
             pinStyle: classCard.pinStyle || 'coral',
             imageUrl: classCard.imageUrl,
@@ -648,6 +652,7 @@ function App() {
         setTimeout(() => setJustPinnedId(null), 850);
         showToast('Saved classmate pin to your Corkboard & Error Vault!');
     };
+    const handleDeleteClassCard=(cid,id)=>classAction(async()=>{if(!confirm('Delete this question from the class board? Personal copies will remain.'))return;const removed=check(await db.from('class_cards').delete().eq('class_id',cid).eq('id',id).select('id'));if(!removed.length)throw Error('Not authorized to delete this question.');});
     const handleUpdateClassCardPosition=(cid,id,x,y)=>{setClasses(prev=>prev.map(c=>c.id===cid?{...c,cards:c.cards.map(k=>k.id===id?{...k,x,y}:k)}:c));classAction(async()=>check(await db.rpc('move_class_card',{cid,cardid:id,nx:x,ny:y})));};
     const handleAddClassComment=(cid,id,body)=>classAction(async()=>check(await db.from('class_comments').insert({class_id:cid,card_id:id,user_id:cloudUser.id,author_name:authorName(),body:body.trim()})));
     const handleUpvoteClassComment=(cid,id,commentId)=>classAction(async()=>check(await db.rpc('vote_class_comment',{mid:commentId})));
@@ -819,7 +824,7 @@ function App() {
                     setCaptureTargetClassId(null);
                     setIsCaptureOpen(true);
                 } })),
-            activeTab === 'classes' && (React.createElement(ClassBoardsView, { classes: classes, onCreateClass: handleCreateClass, onJoinClass: handleJoinClass, onLeaveClass: handleLeaveClass, onCloneToPersonal: handleCloneClassCardToPersonal, onUpdateClassCardPos: handleUpdateClassCardPosition, onAddComment: handleAddClassComment, onUpvoteComment: handleUpvoteClassComment, onOpenAddQuestionToClass: (classId) => {
+            activeTab === 'classes' && (React.createElement(ClassBoardsView, { classes: classes, onCreateClass: handleCreateClass, onJoinClass: handleJoinClass, onLeaveClass: handleLeaveClass, onCloneToPersonal: handleCloneClassCardToPersonal, onDeleteClassCard: handleDeleteClassCard, onUpdateClassCardPos: handleUpdateClassCardPosition, onAddComment: handleAddClassComment, onUpvoteComment: handleUpvoteClassComment, onOpenAddQuestionToClass: (classId) => {
                     setCaptureTargetClassId(classId);
                     setIsCaptureOpen(true);
                 } })),
@@ -984,7 +989,7 @@ function AllErrorsFeedView({ errors, onSelectCard, onToggleMastered, onShareCard
 // ============================================================================
 // VIEW 3: COLLABORATIVE CLASS BOARDS (FREEFORM PIN DRAGGING + ZOOM + SYNC)
 // ============================================================================
-function ClassBoardsView({ classes, onCreateClass, onJoinClass, onLeaveClass, onCloneToPersonal, onUpdateClassCardPos, onAddComment, onUpvoteComment, onOpenAddQuestionToClass }) {
+function ClassBoardsView({ classes, onCreateClass, onJoinClass, onLeaveClass, onCloneToPersonal, onDeleteClassCard, onUpdateClassCardPos, onAddComment, onUpvoteComment, onOpenAddQuestionToClass }) {
     const [selectedClassId, setSelectedClassId] = useState(classes[0]?.id || null);
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [showJoinModal, setShowJoinModal] = useState(false);
@@ -1061,6 +1066,7 @@ function ClassBoardsView({ classes, onCreateClass, onJoinClass, onLeaveClass, on
     };
     const handleClassCardPointerDown = (e, card, currentPos) => {
         e.stopPropagation();
+        if(e.target.closest("button,input,textarea,a")) return;
         if (classBoardLayout !== 'freeform')
             return;
         const rect = classBoardRef.current?.getBoundingClientRect();
@@ -1234,6 +1240,7 @@ function ClassBoardsView({ classes, onCreateClass, onJoinClass, onLeaveClass, on
                                     }, className: "px-2.5 py-1 rounded-lg bg-[#ED6F63] hover:brightness-105 text-[#F7EFE2] text-[11px] font-bold flex items-center gap-1 cursor-pointer" },
                                     React.createElement(BookmarkPlus, { className: "w-3.5 h-3.5" }),
                                     " Save to My Board"),
+                                (card.user_id===cloudUser.id||activeClass.owner_id===cloudUser.id)&&React.createElement("button",{title:"Delete class question",onClick:e=>{e.stopPropagation();onDeleteClassCard(activeClass.id,card.id);},className:"text-red-700 cursor-pointer"},React.createElement(Trash2,{className:"w-4 h-4"})),
                                 React.createElement("button", { onClick: (e) => {
                                         e.stopPropagation();
                                         setActiveDiscussionCardId(card.id);
@@ -1504,7 +1511,7 @@ function CaptureQuestionModal({ initialImage, targetClassId, onClose, onSaveBatc
         <text x="28" y="45" font-family="monospace" font-size="11" fill="#ED6F63" font-weight="bold">PHYSICS • ${JEE_CHAPTERS.Physics[0]}</text>
         <text x="28" y="82" font-family="sans-serif" font-size="14" fill="#2D2926" font-weight="bold">Logged JEE Error Note</text>
       `);
-            onSaveBatch([
+            await onSaveBatch([
                 {
                     subject: 'Physics',
                     chapter: JEE_CHAPTERS.Physics[0],
@@ -1527,7 +1534,7 @@ function CaptureQuestionModal({ initialImage, targetClassId, onClose, onSaveBatc
             whyWrong: item.whyWrong,
             correctApproach: item.correctApproach
         }));
-        onSaveBatch(batchPayload);
+        await onSaveBatch(batchPayload);
         } catch(err) { alert("Unable to pin: " + err.message); }
     };
     const activeItem = queuedItems[activePreviewIdx] || {
