@@ -1,0 +1,1 @@
+LOCAL-ONLY PWA DEMO. Deploy this folder as a static site over HTTPS. Google login, cloud storage and real class sharing are NOT implemented. Do not treat this as a production multi-user app. External CDN dependencies require internet. Storage warnings added; existing localStorage remains. No offline support.

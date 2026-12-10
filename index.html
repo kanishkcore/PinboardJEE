@@ -1,0 +1,1849 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pinboard JEE</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2D2926"><script src="https://cdn.tailwindcss.com"></script><style>body{margin:0}</style></head><body><div id="root"></div><div id="storage-warning" role="alert" style="display:none;position:fixed;bottom:12px;left:12px;right:12px;background:#9b2929;color:white;padding:12px;z-index:99999">Storage is full or unavailable. Recent changes may not be saved.</div><script>window.addEventListener("pinboard-storage-error",()=>document.getElementById("storage-warning").style.display="block");</script><script type="module">import React, { useState, useEffect, useRef } from 'https://esm.sh/react@18.3.1';
+import { Pin, Plus, Search, ZoomIn, ZoomOut, RotateCcw, Camera, Clipboard, Upload, CheckCircle2, X, Users, Copy, Check, MessageSquare, ThumbsUp, Eye, EyeOff, LayoutGrid, Layers, Share2, BookmarkPlus, Trash2, RotateCw, Contrast, Send, AlertCircle, LogOut, Hand, Sparkles, PanelLeftClose, PanelLeftOpen } from 'https://esm.sh/lucide-react@0.468.0?deps=react@18.3.1';
+// ============================================================================
+// JEE SYLLABUS DATA & INITIAL SAMPLE CARDS
+// ============================================================================
+const JEE_CHAPTERS = {
+    Physics: [
+        'Rotational Motion',
+        'Electrostatics',
+        'Current Electricity',
+        'Magnetic Effects of Current',
+        'Electromagnetic Induction',
+        'Ray Optics & Optical Instruments',
+        'Wave Optics',
+        'Modern Physics & Atoms',
+        'Thermodynamics & KTG',
+        'Laws of Motion & Friction',
+        'Work, Power & Energy',
+        'Gravitation',
+        'Fluid Mechanics',
+        'SHM & Waves'
+    ],
+    'Physical Chemistry': [
+        'Chemical Equilibrium',
+        'Ionic Equilibrium',
+        'Electrochemistry',
+        'Chemical Kinetics',
+        'Thermodynamics & Thermochemistry',
+        'Atomic Structure',
+        'Solutions & Colligative Properties',
+        'Mole Concept & Redox'
+    ],
+    'Organic Chemistry': [
+        'General Organic Chemistry (GOC)',
+        'Isomerism & Stereochemistry',
+        'Aldehydes, Ketones & Carboxylic Acids',
+        'Hydrocarbons',
+        'Haloalkanes & Haloarenes',
+        'Alcohols, Phenols & Ethers',
+        'Amines & Biomolecules'
+    ],
+    'Inorganic Chemistry': [
+        'Chemical Bonding',
+        'Coordination Compounds',
+        'p-Block Elements',
+        'd & f Block Elements',
+        'Periodic Table & Periodicity',
+        'Qualitative Salt Analysis'
+    ],
+    Mathematics: [
+        'Definite Integration',
+        'Indefinite Integration',
+        'Differential Equations',
+        'Limits, Continuity & Differentiability',
+        'Application of Derivatives',
+        'Conic Sections (Parabola, Ellipse, Hyperbola)',
+        'Straight Lines & Circles',
+        'Matrices & Determinants',
+        'Vectors & 3D Geometry',
+        'Complex Numbers',
+        'Quadratic Equations',
+        'Sequences & Series',
+        'Permutations & Combinations',
+        'Probability'
+    ]
+};
+const MISTAKE_TYPES = [
+    'Conceptual Gap',
+    'Silly Calculation',
+    'Formula Forgotten',
+    'Misread Question',
+    'Time Pressure'
+];
+const PIN_STYLES = [
+    { id: 'coral', label: 'Coral Pushpin', color: '#ED6F63' },
+    { id: 'blue', label: 'Physics Blue', color: '#3B82F6' },
+    { id: 'emerald', label: 'Chem Emerald', color: '#10B981' },
+    { id: 'gold', label: 'Gold Star Pin', color: '#E5A93C' },
+    { id: 'atom', label: 'Atom Charm', color: '#8B5CF6' },
+    { id: 'clip', label: 'Brass Clip', color: '#C8963E' },
+    { id: 'tape', label: 'Kraft Tape', color: '#D4B475' }
+];
+const createSvgDataUrl = (svgBody) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="420" height="220" viewBox="0 0 420 220">${svgBody}</svg>`)}`;
+const SAMPLE_CARDS = [
+    {
+        id: 'err-1',
+        subject: 'Physics',
+        chapter: 'Rotational Motion',
+        mistakeType: 'Conceptual Gap',
+        pinStyle: 'blue',
+        mastered: false,
+        x: 65,
+        y: 115,
+        rotation: -1.8,
+        createdAt: '2026-12-06T10:30:00Z',
+        whyWrong: 'Applied conservation of angular momentum about the center of mass instead of the point of contact on the rough incline.',
+        correctApproach: 'Friction exerts zero torque about the instantaneous point of contact P. Equate L_initial = L_final about P: mvR = (I_cm + mR²)ω.',
+        imageUrl: createSvgDataUrl(`
+      <rect width="420" height="220" fill="#EAE0CC"/>
+      <rect x="14" y="14" width="392" height="192" rx="10" fill="#E3D7C1" stroke="#2D2926" stroke-width="1.5"/>
+      <text x="26" y="40" font-family="monospace" font-size="11" fill="#ED6F63" font-weight="bold">JEE ADV PYQ • ROTATIONAL DYNAMICS</text>
+      <text x="26" y="64" font-family="sans-serif" font-size="13" fill="#2D2926" font-weight="bold">A uniform solid cylinder (M, R) rolls without</text>
+      <text x="26" y="82" font-family="sans-serif" font-size="13" fill="#2D2926" font-weight="bold">slipping after hitting a step of height h = R/4.</text>
+      <line x1="40" y1="175" x2="210" y2="175" stroke="#2D2926" stroke-width="3"/>
+      <line x1="210" y1="175" x2="210" y2="145" stroke="#2D2926" stroke-width="3"/>
+      <line x1="210" y1="145" x2="360" y2="145" stroke="#2D2926" stroke-width="3"/>
+      <circle cx="155" cy="135" r="38" fill="#ED6F63" fill-opacity="0.18" stroke="#2D2926" stroke-width="2.5"/>
+      <circle cx="155" cy="135" r="3" fill="#2D2926"/>
+      <path d="M 95 120 L 135 120" stroke="#ED6F63" stroke-width="2.5" marker-end="url(#arrow)"/>
+      <text x="95" y="112" font-family="monospace" font-size="12" fill="#ED6F63" font-weight="bold">v₀</text>
+      <text x="222" y="166" font-family="monospace" font-size="11" fill="#2D2926">h = R/4</text>
+    `)
+    },
+    {
+        id: 'err-2',
+        subject: 'Organic Chemistry',
+        chapter: 'Aldehydes, Ketones & Carboxylic Acids',
+        mistakeType: 'Formula Forgotten',
+        pinStyle: 'emerald',
+        mastered: false,
+        x: 410,
+        y: 125,
+        rotation: 1.9,
+        createdAt: '2026-12-07T14:15:00Z',
+        whyWrong: 'Formed the kinetic enolate instead of the thermodynamic enolate during intramolecular Aldol condensation with NaOH / Δ.',
+        correctApproach: 'In basic medium (OH⁻, heat), the more substituted α-carbanion forms the stable 5-membered α,β-unsaturated cyclopentenone ring.',
+        imageUrl: createSvgDataUrl(`
+      <rect width="420" height="220" fill="#EAE0CC"/>
+      <rect x="14" y="14" width="392" height="192" rx="10" fill="#E3D7C1" stroke="#2D2926" stroke-width="1.5"/>
+      <text x="26" y="40" font-family="monospace" font-size="11" fill="#10B981" font-weight="bold">JEE MAIN • CARBONYL COMPOUNDS</text>
+      <text x="26" y="64" font-family="sans-serif" font-size="13" fill="#2D2926" font-weight="bold">Predict major product of Hexane-2,5-dione</text>
+      <text x="26" y="82" font-family="sans-serif" font-size="13" fill="#2D2926" font-weight="bold">treated with dil. NaOH followed by heating (Δ):</text>
+      <text x="36" y="132" font-family="monospace" font-size="15" fill="#2D2926" font-weight="bold">CH₃-C(=O)-CH₂-CH₂-C(=O)-CH₃</text>
+      <text x="145" y="162" font-family="monospace" font-size="13" fill="#ED6F63" font-weight="bold">──(NaOH / Δ)──▶  [ ? ]</text>
+      <text x="36" y="190" font-family="sans-serif" font-size="11" fill="#5C4D42">(A) 3-methylcyclopent-2-enone   (B) Cyclohexenone</text>
+    `)
+    },
+    {
+        id: 'err-3',
+        subject: 'Mathematics',
+        chapter: 'Definite Integration',
+        mistakeType: 'Silly Calculation',
+        pinStyle: 'coral',
+        mastered: true,
+        x: 755,
+        y: 115,
+        rotation: -1.4,
+        createdAt: '2026-12-08T09:00:00Z',
+        whyWrong: 'Forgot to divide by 2 after adding I + I using King’s Property ∫₀ᵃ f(x)dx = ∫₀ᵃ f(a-x)dx.',
+        correctApproach: '2I = ∫₀^(π/2) 1 dx = π/2  ⟹  I = π/4. Always circle the 2I on the LHS before substituting limits!',
+        imageUrl: createSvgDataUrl(`
+      <rect width="420" height="220" fill="#EAE0CC"/>
+      <rect x="14" y="14" width="392" height="192" rx="10" fill="#E3D7C1" stroke="#2D2926" stroke-width="1.5"/>
+      <text x="26" y="40" font-family="monospace" font-size="11" fill="#ED6F63" font-weight="bold">MATHONGO MOCK #04 • CALCULUS</text>
+      <text x="26" y="68" font-family="sans-serif" font-size="13" fill="#2D2926" font-weight="bold">Evaluate the definite integral:</text>
+      <text x="55" y="122" font-family="serif" font-size="22" fill="#2D2926" font-weight="bold">I = ∫₀^(π/2)  [ √sin x / (√sin x + √cos x) ] dx</text>
+      <rect x="26" y="152" width="368" height="36" rx="6" fill="#2D2926"/>
+      <text x="42" y="175" font-family="monospace" font-size="12" fill="#E5A93C">Trap: Writing π/2 instead of π/4 in rush!</text>
+    `)
+    },
+    {
+        id: 'err-4',
+        subject: 'Physical Chemistry',
+        chapter: 'Ionic Equilibrium',
+        mistakeType: 'Misread Question',
+        pinStyle: 'gold',
+        mastered: false,
+        x: 235,
+        y: 455,
+        rotation: 2.1,
+        createdAt: '2026-12-08T18:20:00Z',
+        whyWrong: 'Calculated pH instead of pOH for a basic buffer of NH₄OH + NH₄Cl at 298 K.',
+        correctApproach: 'pOH = pKb + log([Salt]/[Base]) = 4.74 + log(0.2/0.1) = 5.04. Read the final line carefully for pH vs pOH!',
+        imageUrl: createSvgDataUrl(`
+      <rect width="420" height="220" fill="#EAE0CC"/>
+      <rect x="14" y="14" width="392" height="192" rx="10" fill="#E3D7C1" stroke="#2D2926" stroke-width="1.5"/>
+      <text x="26" y="40" font-family="monospace" font-size="11" fill="#D97706" font-weight="bold">ALLEN TEST SERIES • IONIC EQUILIBRIUM</text>
+      <text x="26" y="66" font-family="sans-serif" font-size="13" fill="#2D2926" font-weight="bold">Find the pOH of a buffer containing 0.1 M NH₄OH</text>
+      <text x="26" y="85" font-family="sans-serif" font-size="13" fill="#2D2926" font-weight="bold">(pKb = 4.74) and 0.2 M NH₄Cl at 25°C.</text>
+      <text x="26" y="130" font-family="monospace" font-size="13" fill="#2D2926">Given: log₁₀(2) = 0.3010</text>
+      <text x="26" y="168" font-family="monospace" font-size="12" fill="#ED6F63" font-weight="bold">(1) 8.96    (2) 5.04    (3) 4.44    (4) 9.26</text>
+    `)
+    }
+];
+const INITIAL_CLASSES = [
+    {
+        id: 'cls-1',
+        name: 'Batch A1 — Dropper JEE 2027',
+        code: 'JEE-2027',
+        description: 'Shared high-yield mock mistakes, tricky PYQs & short tricks for January attempt.',
+        members: ['Aarav (You)', 'Rohan K.', 'Sneha M.', 'Devansh P.', 'Ananya R.'],
+        cards: [
+            {
+                id: 'cc-101',
+                author: 'Rohan K.',
+                subject: 'Physics',
+                chapter: 'Electrostatics',
+                mistakeType: 'Conceptual Gap',
+                pinStyle: 'blue',
+                x: 65,
+                y: 115,
+                rotation: -1.5,
+                whyWrong: 'Assumed electric field inside a cavity of a uniformly charged sphere depends on the distance from the sphere center.',
+                correctApproach: 'E_cavity = (ρ / 3ε₀) · (r_1 - r_2) = (ρ / 3ε₀) · d (vector from sphere center to cavity center). It is completely UNIFORM!',
+                imageUrl: createSvgDataUrl(`
+          <rect width="420" height="220" fill="#EAE0CC"/>
+          <rect x="14" y="14" width="392" height="192" rx="10" fill="#E3D7C1" stroke="#2D2926" stroke-width="1.5"/>
+          <text x="26" y="40" font-family="monospace" font-size="11" fill="#3B82F6" font-weight="bold">SHARED BY ROHAN • ELECTROSTATICS</text>
+          <text x="26" y="66" font-family="sans-serif" font-size="13" fill="#2D2926" font-weight="bold">Spherical cavity of radius R/2 carved inside a</text>
+          <text x="26" y="84" font-family="sans-serif" font-size="13" fill="#2D2926" font-weight="bold">uniformly charged sphere (+ρ). Find E inside cavity.</text>
+          <circle cx="210" cy="145" r="46" fill="#3B82F6" fill-opacity="0.15" stroke="#2D2926" stroke-width="2"/>
+          <circle cx="228" cy="145" r="20" fill="#EAE0CC" stroke="#ED6F63" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="26" y="185" font-family="monospace" font-size="11" fill="#2D2926">Superposition: (+ρ full) + (-ρ cavity)</text>
+        `),
+                comments: [
+                    {
+                        id: 'cm-1',
+                        author: 'Sneha M.',
+                        text: 'Superposition trick saves 3 minutes here! Works identically for Gravitational field inside a spherical cavity too.',
+                        upvotes: 7,
+                        time: '2h ago'
+                    }
+                ]
+            },
+            {
+                id: 'cc-102',
+                author: 'Sneha M.',
+                subject: 'Mathematics',
+                chapter: 'Conic Sections (Parabola, Ellipse, Hyperbola)',
+                mistakeType: 'Formula Forgotten',
+                pinStyle: 'coral',
+                x: 425,
+                y: 130,
+                rotation: 1.7,
+                whyWrong: 'Used slope form of tangent without checking condition of tangency c = a/m for y² = 4ax.',
+                correctApproach: 'For y² = 4ax, tangent is y = mx + a/m. For x² = 4ay, tangent is y = mx - am². Never mix the two!',
+                imageUrl: createSvgDataUrl(`
+          <rect width="420" height="220" fill="#EAE0CC"/>
+          <rect x="14" y="14" width="392" height="192" rx="10" fill="#E3D7C1" stroke="#2D2926" stroke-width="1.5"/>
+          <text x="26" y="40" font-family="monospace" font-size="11" fill="#ED6F63" font-weight="bold">SHARED BY SNEHA • CONIC SECTIONS</text>
+          <text x="26" y="66" font-family="sans-serif" font-size="13" fill="#2D2926" font-weight="bold">Common tangent to y² = 8x and xy = -1:</text>
+          <text x="26" y="116" font-family="monospace" font-size="14" fill="#2D2926" font-weight="bold">Step 1: y = mx + 2/m</text>
+          <text x="26" y="142" font-family="monospace" font-size="14" fill="#2D2926" font-weight="bold">Step 2: Substitute in xy = -1 ⇒ D = 0</text>
+          <text x="26" y="176" font-family="monospace" font-size="12" fill="#10B981" font-weight="bold">Result: m = 1 ⇒ y = x + 2</text>
+        `),
+                comments: [
+                    {
+                        id: 'cm-2',
+                        author: 'Devansh P.',
+                        text: 'Also remember: point of intersection of perpendicular tangents lies on the directrix x = -a!',
+                        upvotes: 5,
+                        time: '45m ago'
+                    }
+                ]
+            }
+        ]
+    }
+];
+// ============================================================================
+// GLOSSY 3D SPHERE PIN & COHESIVE FASTENER COMPONENT
+// ============================================================================
+function PinHardware({ styleId = 'coral', isDragging = false }) {
+    const renderSphereHead = (highlightHex, midHex, deepHex, badgeContent = null) => (React.createElement("div", { className: `relative w-8 h-8 rounded-full flex items-center justify-center transition-transform duration-200 ${isDragging ? '-translate-y-2 scale-115' : 'group-hover:-translate-y-0.5 group-hover:scale-105'}`, style: {
+            background: `radial-gradient(circle at 34% 28%, ${highlightHex} 0%, ${midHex} 52%, ${deepHex} 100%)`,
+            boxShadow: isDragging
+                ? '0 12px 18px rgba(24, 18, 14, 0.58), inset 0 -2px 4px rgba(0, 0, 0, 0.28)'
+                : '0 4px 8px rgba(24, 18, 14, 0.48), inset 0 -2px 4px rgba(0, 0, 0, 0.25)'
+        } },
+        React.createElement("span", { className: "absolute top-[5px] left-[6px] w-[9px] h-[9px] rounded-full pointer-events-none", style: { background: 'rgba(255, 255, 255, 0.68)' } }),
+        badgeContent && React.createElement("div", { className: "relative z-10 pointer-events-none" }, badgeContent)));
+    if (styleId === 'tape') {
+        return (React.createElement("div", { className: `relative w-24 h-7 rounded-[3px] flex items-center justify-center transition-transform duration-200 ${isDragging ? '-translate-y-1.5 scale-105' : 'group-hover:scale-[1.03]'}`, style: {
+                background: 'linear-gradient(135deg, rgba(235, 207, 152, 0.88) 0%, rgba(214, 180, 118, 0.82) 55%, rgba(196, 159, 96, 0.88) 100%)',
+                boxShadow: '0 3px 6px rgba(30, 22, 16, 0.26), inset 0 1px 0 rgba(255, 248, 230, 0.55)',
+                transform: 'rotate(-2.5deg)'
+            } },
+            React.createElement("div", { className: "w-2.5 h-2.5 rounded-full opacity-60", style: {
+                    background: 'radial-gradient(circle at 35% 30%, #FFF7E4, #B89352)'
+                } })));
+    }
+    if (styleId === 'clip') {
+        return (React.createElement("div", { className: `relative flex flex-col items-center transition-transform duration-200 ${isDragging ? '-translate-y-2 scale-110' : 'group-hover:-translate-y-0.5'}` },
+            React.createElement("div", { className: "w-6 h-4 rounded-t-full border-[2.5px] border-[#DFC088] -mb-1.5", style: { boxShadow: '0 2px 4px rgba(0,0,0,0.35)' } }),
+            React.createElement("div", { className: "w-9 h-4 rounded-[4px] relative overflow-hidden", style: {
+                    background: 'linear-gradient(180deg, #4E453E 0%, #2D2926 65%, #1D1A18 100%)',
+                    boxShadow: '0 4px 7px rgba(20, 15, 12, 0.45), inset 0 1px 0 rgba(255, 240, 215, 0.22)'
+                } },
+                React.createElement("span", { className: "absolute top-[2px] left-[5px] w-4 h-[3px] rounded-full", style: { background: 'rgba(255, 248, 232, 0.35)' } }))));
+    }
+    if (styleId === 'gold') {
+        return renderSphereHead('#FCE09B', '#E5A93C', '#9E6914', React.createElement("svg", { viewBox: "0 0 24 24", className: "w-3.5 h-3.5 fill-[#FFF7E2]/90 drop-shadow-sm translate-x-[1px] translate-y-[1px]" },
+            React.createElement("path", { d: "M12 2.5l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 16.8l-5.6 2.9 1.1-6.2-4.5-4.4 6.2-.9L12 2.5z" })));
+    }
+    if (styleId === 'atom') {
+        return renderSphereHead('#D6BCFA', '#8B5CF6', '#4C1D95', React.createElement("svg", { viewBox: "0 0 24 24", className: "w-4 h-4 stroke-[#F5F3FF]/90 fill-none translate-x-[1px] translate-y-[1px]", strokeWidth: "1.9" },
+            React.createElement("ellipse", { cx: "12", cy: "12", rx: "9", ry: "3.8", transform: "rotate(30 12 12)" }),
+            React.createElement("ellipse", { cx: "12", cy: "12", rx: "9", ry: "3.8", transform: "rotate(-30 12 12)" })));
+    }
+    const spherePalettes = {
+        coral: ['#F9ACA3', '#ED6F63', '#A6372D'],
+        blue: ['#93C5FD', '#3B82F6', '#1D4ED8'],
+        emerald: ['#7EE6BE', '#18B67E', '#0B6E4B']
+    };
+    const [hi, mid, deep] = spherePalettes[styleId] || spherePalettes.coral;
+    return renderSphereHead(hi, mid, deep);
+}
+// ============================================================================
+// MAIN APPLICATION
+// ============================================================================
+function App() {
+    const [activeTab, setActiveTab] = useState('corkboard');
+    const [hoveredTab, setHoveredTab] = useState(null);
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+    // Personal Error Cards State
+    const [errors, setErrors] = useState(() => {
+        try {
+            const saved = localStorage.getItem('pinboard_jee_errors_v3');
+            return saved ? JSON.parse(saved) : SAMPLE_CARDS;
+        }
+        catch {
+            return SAMPLE_CARDS;
+        }
+    });
+    // Classes State
+    const [classes, setClasses] = useState(() => {
+        try {
+            const saved = localStorage.getItem('pinboard_jee_classes_v3');
+            return saved ? JSON.parse(saved) : INITIAL_CLASSES;
+        }
+        catch {
+            return INITIAL_CLASSES;
+        }
+    });
+    useEffect(() => {
+        try {
+            localStorage.setItem('pinboard_jee_errors_v3', JSON.stringify(errors));
+        }
+        catch {
+            console.error("Unable to save board: browser storage unavailable or full"); window.dispatchEvent(new Event("pinboard-storage-error"));
+        }
+    }, [errors]);
+    useEffect(() => {
+        try {
+            localStorage.setItem('pinboard_jee_classes_v3', JSON.stringify(classes));
+        }
+        catch {
+            console.error("Unable to save board: browser storage unavailable or full"); window.dispatchEvent(new Event("pinboard-storage-error"));
+        }
+    }, [classes]);
+    // Corkboard Controls & Panning State
+    const [boardFilterSubject, setBoardFilterSubject] = useState('All');
+    const [boardLayout, setBoardLayout] = useState('freeform'); // 'freeform' | 'columns'
+    const [zoom, setZoom] = useState(1);
+    const [pan, setPan] = useState({ x: 0, y: 0 });
+    const [isPanningBoard, setIsPanningBoard] = useState(false);
+    const panStartRef = useRef({ mouseX: 0, mouseY: 0, panX: 0, panY: 0 });
+    const panMovedRef = useRef(false);
+    // Card Dragging State
+    const [draggingId, setDraggingId] = useState(null);
+    const [justPinnedId, setJustPinnedId] = useState(null);
+    const dragOffsetRef = useRef({ x: 0, y: 0 });
+    const dragMovedRef = useRef(false);
+    const personalDragRef = useRef(null);
+    const boardContainerRef = useRef(null);
+    // Modals & Active Selections
+    const [isCaptureOpen, setIsCaptureOpen] = useState(false);
+    const [captureTargetClassId, setCaptureTargetClassId] = useState(null);
+    const [pastedClipboardImage, setPastedClipboardImage] = useState(null);
+    const [selectedCard, setSelectedCard] = useState(null);
+    const [shareToClassCard, setShareToClassCard] = useState(null);
+    const [toastMessage, setToastMessage] = useState(null);
+    const showToast = (msg) => {
+        setToastMessage(msg);
+        setTimeout(() => setToastMessage(null), 3400);
+    };
+    // Global Ctrl+V / Cmd+V Clipboard Paste Handler
+    useEffect(() => {
+        const handleGlobalPaste = (e) => {
+            const items = e.clipboardData?.items;
+            if (!items)
+                return;
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type.indexOf('image') !== -1) {
+                    const blob = items[i].getAsFile();
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        setPastedClipboardImage(event.target.result);
+                        setIsCaptureOpen(true);
+                    };
+                    reader.readAsDataURL(blob);
+                    break;
+                }
+            }
+        };
+        window.addEventListener('paste', handleGlobalPaste);
+        return () => window.removeEventListener('paste', handleGlobalPaste);
+    }, []);
+    // Filtered Corkboard Cards
+    const boardErrors = errors.filter((card) => {
+        if (boardFilterSubject === 'All')
+            return true;
+        if (boardFilterSubject === 'Chemistry') {
+            return card.subject.includes('Chemistry');
+        }
+        return card.subject === boardFilterSubject;
+    });
+    // Auto-arrange columns calculation
+    const getCardDisplayCoords = (card) => {
+        if (boardLayout === 'freeform') {
+            return { x: card.x, y: card.y, rotation: card.rotation };
+        }
+        const cols = ['Physics', 'Chemistry', 'Mathematics'];
+        const colKey = card.subject.includes('Chemistry') ? 'Chemistry' : card.subject;
+        const colIndex = Math.max(0, cols.indexOf(colKey));
+        const cardsInSameCol = boardErrors.filter((c) => {
+            const k = c.subject.includes('Chemistry') ? 'Chemistry' : c.subject;
+            return k === colKey;
+        });
+        const rowIndex = cardsInSameCol.findIndex((c) => c.id === card.id);
+        return {
+            x: 56 + colIndex * 350,
+            y: 205 + rowIndex * 340,
+            rotation: 0
+        };
+    };
+    // Smart non-overlapping slot finder so newly pinned cards never pile up
+    const findOpenBoardSlot = (existingCards, offsetIndex = 0) => {
+        const colWidth = 345;
+        const rowHeight = 335;
+        const startX = 65;
+        const startY = 115;
+        const maxCols = 5;
+        let slot = offsetIndex;
+        while (slot < 200) {
+            const col = slot % maxCols;
+            const row = Math.floor(slot / maxCols);
+            const candidateX = startX + col * colWidth;
+            const candidateY = startY + row * rowHeight;
+            const collides = existingCards.some((c) => Math.abs((c.x ?? 0) - candidateX) < 260 && Math.abs((c.y ?? 0) - candidateY) < 250);
+            if (!collides) {
+                return { x: candidateX, y: candidateY };
+            }
+            slot++;
+        }
+        return {
+            x: startX + ((existingCards.length + offsetIndex) % maxCols) * colWidth,
+            y: startY + Math.floor((existingCards.length + offsetIndex) / maxCols) * rowHeight
+        };
+    };
+    // ============================================================================
+    // CRUD & CLASS SYNC OPERATIONS (SUPPORTS SINGLE & MULTI-QUESTION BATCHES)
+    // ============================================================================
+    const handleAddErrorsBatch = (itemsArray, targetClassId = null) => {
+        if (!itemsArray || itemsArray.length === 0)
+            return;
+        const createdPersonalCards = [];
+        const createdClassCards = [];
+        const activeCls = targetClassId ? classes.find((c) => c.id === targetClassId) : null;
+        itemsArray.forEach((itemData, idx) => {
+            const newId = `err-${Date.now()}-${idx}`;
+            const personalPos = findOpenBoardSlot([...errors, ...createdPersonalCards], idx);
+            const newCard = {
+                ...itemData,
+                id: newId,
+                mastered: false,
+                x: personalPos.x,
+                y: personalPos.y,
+                rotation: Number(((Math.random() - 0.5) * 4.4).toFixed(1)),
+                createdAt: new Date().toISOString()
+            };
+            createdPersonalCards.push(newCard);
+            if (activeCls) {
+                const classPos = findOpenBoardSlot([...activeCls.cards, ...createdClassCards], idx);
+                createdClassCards.push({
+                    id: `cc-${Date.now()}-${idx}`,
+                    author: 'You',
+                    subject: newCard.subject,
+                    chapter: newCard.chapter,
+                    mistakeType: newCard.mistakeType,
+                    pinStyle: newCard.pinStyle,
+                    imageUrl: newCard.imageUrl,
+                    whyWrong: newCard.whyWrong,
+                    correctApproach: newCard.correctApproach,
+                    x: classPos.x,
+                    y: classPos.y,
+                    rotation: Number(((Math.random() - 0.5) * 4).toFixed(1)),
+                    comments: []
+                });
+            }
+        });
+        setErrors((prev) => [...createdPersonalCards, ...prev]);
+        if (createdPersonalCards[0]) {
+            setJustPinnedId(createdPersonalCards[0].id);
+            setTimeout(() => setJustPinnedId(null), 850);
+        }
+        if (targetClassId && createdClassCards.length > 0) {
+            setClasses((prev) => prev.map((cls) => (cls.id === targetClassId ? { ...cls, cards: [...createdClassCards, ...cls.cards] } : cls)));
+            showToast(createdClassCards.length > 1
+                ? `Pinned ${createdClassCards.length} questions to Class Board + synced to your Corkboard & Vault!`
+                : 'Pinned to Class Board + synced to your Corkboard & Vault!');
+        }
+        else {
+            setActiveTab('corkboard');
+            setBoardFilterSubject('All');
+            setBoardLayout('freeform');
+            setPan({ x: 65-createdPersonalCards[0].x*zoom, y: 115-createdPersonalCards[0].y*zoom });
+            showToast(createdPersonalCards.length > 1
+                ? `Pinned ${createdPersonalCards.length} questions neatly across your corkboard!`
+                : 'Pinned question to your corkboard & Error Vault!');
+        }
+        setIsCaptureOpen(false);
+        setCaptureTargetClassId(null);
+        setPastedClipboardImage(null);
+    };
+    const handleUpdateError = (updatedCard) => {
+        setErrors((prev) => prev.map((c) => (c.id === updatedCard.id ? updatedCard : c)));
+        setSelectedCard(updatedCard);
+        showToast('Saved card updates');
+    };
+    const handleDeleteError = (id) => {
+        setErrors((prev) => prev.filter((c) => c.id !== id));
+        if (selectedCard?.id === id)
+            setSelectedCard(null);
+        showToast('Removed pin from board');
+    };
+    const handleToggleMastered = (id) => {
+        setErrors((prev) => prev.map((c) => {
+            if (c.id === id) {
+                const next = { ...c, mastered: !c.mastered };
+                if (selectedCard?.id === id)
+                    setSelectedCard(next);
+                return next;
+            }
+            return c;
+        }));
+    };
+    // ============================================================================
+    // DRAG-TO-PAN CORKBOARD + INDIVIDUAL CARD DRAGGING
+    // ============================================================================
+    const handleBoardPointerDown = (e) => {
+        if (draggingId)
+            return;
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+        setIsPanningBoard(true);
+        panMovedRef.current = false;
+        panStartRef.current = {
+            mouseX: e.clientX,
+            mouseY: e.clientY,
+            panX: pan.x,
+            panY: pan.y
+        };
+    };
+    const handleCardPointerDown = (e, card) => {
+        e.stopPropagation();
+        if (boardLayout !== 'freeform')
+            return;
+        const rect = boardContainerRef.current?.getBoundingClientRect();
+        if (!rect)
+            return;
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+        const startX = card.x || 0;
+        const startY = card.y || 0;
+        personalDragRef.current = { id: card.id, x: startX, y: startY, element: e.currentTarget };
+        setDraggingId(card.id);
+        dragMovedRef.current = false;
+        dragOffsetRef.current = {
+            x: (e.clientX - rect.left - pan.x) / zoom - startX,
+            y: (e.clientY - rect.top - pan.y) / zoom - startY
+        };
+    };
+    const handleBoardPointerMove = (e) => {
+        const drag = personalDragRef.current;
+        if (drag) {
+            const rect = boardContainerRef.current?.getBoundingClientRect();
+            if (!rect)
+                return;
+            const nextX = Math.max(20, Math.min(5800, (e.clientX - rect.left - pan.x) / zoom - dragOffsetRef.current.x));
+            const nextY = Math.max(60, Math.min(4300, (e.clientY - rect.top - pan.y) / zoom - dragOffsetRef.current.y));
+            drag.x = nextX;
+            drag.y = nextY;
+            dragMovedRef.current = true;
+            // Move only the dragged DOM node during pointer motion. Persist React state once on release.
+            if (drag.element)
+                drag.element.style.transform = `translate3d(${nextX}px, ${nextY}px, 0) rotate(0deg) scale(1.04)`;
+            return;
+        }
+        if (isPanningBoard) {
+            const dx = e.clientX - panStartRef.current.mouseX;
+            const dy = e.clientY - panStartRef.current.mouseY;
+            if (Math.abs(dx) > 3 || Math.abs(dy) > 3)
+                panMovedRef.current = true;
+            setPan({
+                x: Math.max(-5200, Math.min(900, panStartRef.current.panX + dx)),
+                y: Math.max(-3900, Math.min(700, panStartRef.current.panY + dy))
+            });
+        }
+    };
+    const handleBoardPointerUp = () => {
+        const drag = personalDragRef.current;
+        if (drag) {
+            if (dragMovedRef.current) {
+                setErrors((prev) => prev.map((c) => c.id === drag.id ? { ...c, x: drag.x, y: drag.y } : c));
+                setJustPinnedId(drag.id);
+                setTimeout(() => setJustPinnedId(null), 650);
+            }
+            personalDragRef.current = null;
+            setDraggingId(null);
+        }
+        if (isPanningBoard)
+            setIsPanningBoard(false);
+    };
+    // Class Board Actions
+    const handleCreateClass = ({ name, description }) => {
+        const randomCode = `JEE-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+        const newClass = {
+            id: `cls-${Date.now()}`,
+            name,
+            code: randomCode,
+            description,
+            members: ['Aarav (You)'],
+            cards: []
+        };
+        setClasses((prev) => [newClass, ...prev]);
+        showToast(`Created class "${name}" (${randomCode})`);
+        return newClass.id;
+    };
+    const handleJoinClass = (codeInput) => {
+        const clean = codeInput.trim().toUpperCase();
+        const existing = classes.find((c) => c.code === clean);
+        if (existing) {
+            showToast(`Opened class "${existing.name}"`);
+            return existing.id;
+        }
+        const joinedClass = {
+            id: `cls-${Date.now()}`,
+            name: `Study Squad (${clean})`,
+            code: clean,
+            description: 'Collaborative JEE problem-solving & error-tracking corkboard.',
+            members: ['Aarav (You)', 'Kabir S.', 'Meera V.'],
+            cards: [INITIAL_CLASSES[0].cards[0]]
+        };
+        setClasses((prev) => [joinedClass, ...prev]);
+        showToast(`Joined class with code ${clean}!`);
+        return joinedClass.id;
+    };
+    const handleLeaveClass = (classId) => {
+        const target = classes.find((c) => c.id === classId);
+        setClasses((prev) => prev.filter((c) => c.id !== classId));
+        showToast(`Left class "${target?.name || 'Study Room'}"`);
+    };
+    const handlePostPersonalCardToClass = (card, targetClassId) => {
+        const targetClass = classes.find((c) => c.id === targetClassId);
+        const pos = findOpenBoardSlot(targetClass?.cards || [], 0);
+        const sharedCard = {
+            id: `cc-${Date.now()}`,
+            author: 'You',
+            subject: card.subject,
+            chapter: card.chapter,
+            mistakeType: card.mistakeType,
+            pinStyle: card.pinStyle,
+            imageUrl: card.imageUrl,
+            whyWrong: card.whyWrong,
+            correctApproach: card.correctApproach,
+            x: pos.x,
+            y: pos.y,
+            rotation: Number(((Math.random() - 0.5) * 4).toFixed(1)),
+            comments: []
+        };
+        setClasses((prev) => prev.map((cls) => (cls.id === targetClassId ? { ...cls, cards: [sharedCard, ...cls.cards] } : cls)));
+        setShareToClassCard(null);
+        showToast('Posted question to Class Corkboard!');
+    };
+    const handleCloneClassCardToPersonal = (classCard) => {
+        const pos = findOpenBoardSlot(errors, 0);
+        const cloned = {
+            id: `err-${Date.now()}`,
+            subject: classCard.subject,
+            chapter: classCard.chapter,
+            mistakeType: classCard.mistakeType,
+            pinStyle: classCard.pinStyle || 'coral',
+            imageUrl: classCard.imageUrl,
+            whyWrong: classCard.whyWrong,
+            correctApproach: classCard.correctApproach,
+            mastered: false,
+            x: pos.x,
+            y: pos.y,
+            rotation: Number(((Math.random() - 0.5) * 4).toFixed(1)),
+            createdAt: new Date().toISOString()
+        };
+        setErrors((prev) => [cloned, ...prev]);
+        setJustPinnedId(cloned.id);
+        setTimeout(() => setJustPinnedId(null), 850);
+        showToast('Saved classmate pin to your Corkboard & Error Vault!');
+    };
+    const handleUpdateClassCardPosition = (classId, cardId, nextX, nextY) => {
+        setClasses((prev) => prev.map((cls) => cls.id === classId
+            ? {
+                ...cls,
+                cards: cls.cards.map((c) => (c.id === cardId ? { ...c, x: nextX, y: nextY } : c))
+            }
+            : cls));
+    };
+    const handleAddClassComment = (classId, cardId, commentText) => {
+        if (!commentText.trim())
+            return;
+        const newComment = {
+            id: `cm-${Date.now()}`,
+            author: 'You',
+            text: commentText.trim(),
+            upvotes: 1,
+            time: 'Just now'
+        };
+        setClasses((prev) => prev.map((cls) => cls.id === classId
+            ? {
+                ...cls,
+                cards: cls.cards.map((c) => c.id === cardId ? { ...c, comments: [...c.comments, newComment] } : c)
+            }
+            : cls));
+    };
+    const handleUpvoteClassComment = (classId, cardId, commentId) => {
+        setClasses((prev) => prev.map((cls) => cls.id === classId
+            ? {
+                ...cls,
+                cards: cls.cards.map((c) => c.id === cardId
+                    ? {
+                        ...c,
+                        comments: c.comments.map((cm) => cm.id === commentId ? { ...cm, upvotes: cm.upvotes + 1 } : cm)
+                    }
+                    : c)
+            }
+            : cls));
+    };
+    const unresolvedCount = errors.filter((e) => !e.mastered).length;
+    return (React.createElement("div", { className: "h-screen w-screen overflow-hidden flex bg-[#2D2926] text-[#F7EFE2] select-none font-sans" },
+        React.createElement("style", null, `
+        @keyframes pinImpactRipple {
+          0% { transform: scale(0.4); opacity: 0.85; }
+          100% { transform: scale(2.8); opacity: 0; }
+        }
+        @keyframes cardDropSettle {
+          from { opacity: 0.94; }
+          to { opacity: 1; }
+        }
+        .animate-pin-ripple {
+          animation: pinImpactRipple 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .animate-card-drop {
+          animation: cardDropSettle 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+      `),
+        React.createElement("aside", { className: `${sidebarCollapsed ? 'w-20' : 'w-64'} bg-[#2D2926] border-r border-[#E5A93C]/15 flex flex-col justify-between transition-[width] duration-300 ease-out z-30 shrink-0` },
+            React.createElement("div", null,
+                React.createElement("div", { className: "h-16 px-4 flex items-center justify-center border-b border-white/10 overflow-hidden" },
+                    React.createElement("div", { className: `flex items-center ${sidebarCollapsed ? 'justify-center' : 'w-full gap-3'}` },
+                        React.createElement("div", { className: "w-10 h-10 rounded-xl bg-gradient-to-br from-[#ED6F63] to-[#C84E43] flex items-center justify-center shadow-lg shadow-[#ED6F63]/25 shrink-0 border border-[#E5A93C]/35" },
+                            React.createElement(Pin, { className: "w-5 h-5 text-[#F7EFE2] -rotate-45" })),
+                        !sidebarCollapsed && (React.createElement("div", { className: "min-w-0 flex-1" },
+                            React.createElement("h1", { className: "font-bold text-base tracking-tight text-[#F7EFE2] leading-none whitespace-nowrap" },
+                                "PinBoard ",
+                                React.createElement("span", { className: "text-[#ED6F63]" }, "JEE")),
+                            React.createElement("p", { className: "text-[11px] text-[#C7B8A1] mt-1 whitespace-nowrap" }, "Error Log & Vault"))))),
+                React.createElement("div", { className: "p-3.5" },
+                    React.createElement("button", { onClick: () => {
+                            setCaptureTargetClassId(null);
+                            setIsCaptureOpen(true);
+                        }, title: "Clip Question(s)", className: `w-full h-11 rounded-xl bg-gradient-to-r from-[#ED6F63] to-[#E05E52] hover:brightness-105 active:scale-[0.98] text-[#F7EFE2] font-semibold text-sm shadow-lg shadow-[#ED6F63]/30 flex items-center justify-center ${sidebarCollapsed ? 'px-0' : 'gap-2 px-3'} transition-all cursor-pointer border border-[#E5A93C]/30` },
+                        React.createElement(Plus, { className: "w-5 h-5 shrink-0" }),
+                        !sidebarCollapsed && React.createElement("span", { className: "whitespace-nowrap" }, "Clip Question"))),
+                (() => {
+                    const navItems = [
+                        { id: 'corkboard', label: 'My Corkboard', icon: LayoutGrid, badge: errors.length },
+                        { id: 'feed', label: 'All Errors Vault', icon: Layers, badge: unresolvedCount },
+                        { id: 'classes', label: 'Class Boards', icon: Users, badge: classes.length }
+                    ];
+                    const activeIndex = navItems.findIndex((i) => i.id === activeTab);
+                    const hoveredIndex = hoveredTab ? navItems.findIndex((i) => i.id === hoveredTab) : -1;
+                    return (React.createElement("nav", { onMouseLeave: () => setHoveredTab(null), className: "px-3 mt-2 relative" },
+                        React.createElement("div", { className: "relative flex flex-col gap-1.5" },
+                            React.createElement("div", { "aria-hidden": "true", style: {
+                                    transform: `translate3d(0, ${(hoveredIndex !== -1 ? hoveredIndex : activeIndex) * 50}px, 0)`,
+                                    opacity: hoveredIndex !== -1 && hoveredIndex !== activeIndex ? 1 : 0
+                                }, className: "absolute inset-x-0 top-0 h-[44px] rounded-xl bg-[#38322E]/85 border border-[#E5A93C]/20 pointer-events-none transition-[transform,opacity] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform" }),
+                            React.createElement("div", { "aria-hidden": "true", style: {
+                                    transform: `translate3d(0, ${activeIndex * 50}px, 0)`
+                                }, className: "absolute inset-x-0 top-0 h-[44px] rounded-xl bg-gradient-to-r from-[#3F3732] to-[#362F2B] border border-[#ED6F63]/50 shadow-[0_6px_16px_rgba(0,0,0,0.28)] pointer-events-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform" }),
+                            navItems.map((item) => {
+                                const Icon = item.icon;
+                                const isActive = activeTab === item.id;
+                                return (React.createElement("button", { key: item.id, onMouseEnter: () => setHoveredTab(item.id), onClick: () => setActiveTab(item.id), className: `relative z-10 w-full h-[44px] flex items-center ${sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-3.5'} rounded-xl text-sm font-medium transition-colors duration-200 cursor-pointer ${isActive
+                                        ? 'text-[#F7EFE2]'
+                                        : 'text-[#B8A992] hover:text-[#F7EFE2]'}` },
+                                    React.createElement("div", { className: "flex items-center gap-3 min-w-0 pointer-events-none" },
+                                        React.createElement(Icon, { className: `w-5 h-5 shrink-0 transition-transform duration-200 ${isActive
+                                                ? 'text-[#ED6F63] scale-110'
+                                                : 'text-[#E5A93C]/80'}` }),
+                                        !sidebarCollapsed && React.createElement("span", { className: "whitespace-nowrap truncate" }, item.label)),
+                                    !sidebarCollapsed && (React.createElement("span", { className: `text-xs px-2 py-0.5 rounded-full font-semibold shrink-0 transition-colors duration-200 pointer-events-none ${isActive ? 'bg-[#ED6F63] text-[#F7EFE2]' : 'bg-[#231F1C] text-[#D8CBB8]'}` }, item.badge))));
+                            }))));
+                })()),
+            React.createElement("div", { className: "p-3 space-y-2.5 border-t border-white/10" },
+                !sidebarCollapsed && (React.createElement("div", { className: "p-3.5 rounded-xl bg-[#231F1C] border border-[#E5A93C]/20" },
+                    React.createElement("div", { className: "flex items-center justify-between text-xs mb-1.5" },
+                        React.createElement("span", { className: "text-[#C7B8A1] font-medium" }, "Mastery Progress"),
+                        React.createElement("span", { className: "text-[#E5A93C] font-bold" },
+                            errors.length ? Math.round(((errors.length - unresolvedCount) / errors.length) * 100) : 0,
+                            "%")),
+                    React.createElement("div", { className: "w-full h-2 rounded-full bg-[#3A332E] overflow-hidden" },
+                        React.createElement("div", { className: "h-full bg-gradient-to-r from-[#ED6F63] to-[#E5A93C] transition-all duration-500", style: {
+                                width: `${errors.length ? ((errors.length - unresolvedCount) / errors.length) * 100 : 0}%`
+                            } })),
+                    React.createElement("p", { className: "text-[11px] text-[#A89882] mt-2" },
+                        "Tip: Press ",
+                        React.createElement("kbd", { className: "px-1.5 py-0.5 bg-[#3A332E] rounded text-[#F7EFE2]" }, "Ctrl+V"),
+                        " anywhere to paste a screenshot."))),
+                React.createElement("button", { onClick: () => setSidebarCollapsed(!sidebarCollapsed), title: sidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar', className: `w-full h-10 rounded-xl bg-[#231F1C] hover:bg-[#3A332E] border border-white/10 text-[#C7B8A1] hover:text-[#F7EFE2] flex items-center ${sidebarCollapsed ? 'justify-center px-0' : 'justify-center gap-2 px-3'} text-xs font-semibold transition-all cursor-pointer` }, sidebarCollapsed ? (React.createElement(PanelLeftOpen, { className: "w-4 h-4 text-[#E5A93C]" })) : (React.createElement(React.Fragment, null,
+                    React.createElement(PanelLeftClose, { className: "w-4 h-4 text-[#E5A93C]" }),
+                    React.createElement("span", { className: "whitespace-nowrap" }, "Collapse Sidebar")))))),
+        React.createElement("main", { className: "flex-1 flex flex-col overflow-hidden relative" },
+            activeTab === 'corkboard' && (React.createElement("div", { className: "flex-1 flex flex-col overflow-hidden relative" },
+                React.createElement("div", { className: "absolute top-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-3 pointer-events-none" },
+                    React.createElement("div", { className: "pointer-events-auto flex items-center gap-1.5 bg-[#2D2926]/95 backdrop-blur-md p-1.5 rounded-2xl shadow-xl border border-[#E5A93C]/20" }, ['All', 'Physics', 'Chemistry', 'Mathematics'].map((subj) => (React.createElement("button", { key: subj, onClick: () => setBoardFilterSubject(subj), className: `px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${boardFilterSubject === subj
+                            ? 'bg-[#ED6F63] text-[#F7EFE2] shadow'
+                            : 'text-[#D8CBB8] hover:text-[#F7EFE2] hover:bg-white/10'}` }, subj)))),
+                    React.createElement("div", { className: "pointer-events-auto flex items-center gap-2 bg-[#2D2926]/95 backdrop-blur-md p-1.5 rounded-2xl shadow-xl border border-[#E5A93C]/20" },
+                        React.createElement("div", { className: "flex bg-[#231F1C] p-1 rounded-xl border border-white/10" },
+                            React.createElement("button", { onClick: () => setBoardLayout('freeform'), className: `px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${boardLayout === 'freeform' ? 'bg-[#ED6F63] text-[#F7EFE2]' : 'text-[#C7B8A1] hover:text-[#F7EFE2]'}` }, "Freeform"),
+                            React.createElement("button", { onClick: () => {
+                                    setBoardLayout('columns');
+                                    setPan({ x: 0, y: 0 });
+                                }, className: `px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${boardLayout === 'columns' ? 'bg-[#ED6F63] text-[#F7EFE2]' : 'text-[#C7B8A1] hover:text-[#F7EFE2]'}` }, "Columns")),
+                        React.createElement("div", { className: "h-5 w-px bg-white/15 mx-0.5" }),
+                        React.createElement("button", { onClick: () => setZoom((z) => Math.max(0.25, Number((z - 0.1).toFixed(2)))), className: "p-1.5 rounded-lg text-[#D8CBB8] hover:text-[#F7EFE2] hover:bg-white/10 cursor-pointer", title: "Zoom Out" },
+                            React.createElement(ZoomOut, { className: "w-4 h-4" })),
+                        React.createElement("span", { className: "text-xs font-mono text-[#E5A93C] w-11 text-center" },
+                            Math.round(zoom * 100),
+                            "%"),
+                        React.createElement("button", { onClick: () => setZoom((z) => Math.min(1.5, Number((z + 0.1).toFixed(2)))), className: "p-1.5 rounded-lg text-[#D8CBB8] hover:text-[#F7EFE2] hover:bg-white/10 cursor-pointer", title: "Zoom In" },
+                            React.createElement(ZoomIn, { className: "w-4 h-4" })),
+                        React.createElement("button", { onClick: () => {
+                                setZoom(1);
+                                setPan({ x: 0, y: 0 });
+                            }, className: "p-1.5 rounded-lg text-[#D8CBB8] hover:text-[#F7EFE2] hover:bg-white/10 cursor-pointer", title: "Reset View & Center Board" },
+                            React.createElement(RotateCcw, { className: "w-4 h-4" })))),
+                React.createElement("div", { ref: boardContainerRef, onPointerDown: handleBoardPointerDown, onPointerMove: handleBoardPointerMove, onPointerUp: handleBoardPointerUp, onPointerCancel: handleBoardPointerUp, className: `flex-1 relative overflow-hidden ${isPanningBoard ? 'cursor-grabbing' : 'cursor-grab'}`, style: { backgroundColor: '#A67B5B', backgroundImage: 'radial-gradient(circle, rgba(91,52,28,.30) 1.4px, transparent 2.2px), radial-gradient(circle, rgba(247,210,164,.35) 1.6px, transparent 2.6px)', backgroundSize: `${16*zoom}px ${16*zoom}px, ${22*zoom}px ${22*zoom}px`, backgroundPosition: `${pan.x}px ${pan.y}px, ${pan.x+3}px ${pan.y+5}px`, touchAction: 'none' } },
+                    React.createElement("div", { className: "w-[6400px] h-[4800px] absolute top-0 left-0 origin-top-left", style: {
+                            transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
+                            transition: isPanningBoard ? 'none' : 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1)'
+                        } },
+                        boardLayout === 'columns' && (React.createElement("div", { className: "grid grid-cols-3 gap-6 px-14 pt-32 w-[1120px] relative z-10" }, [
+                            { title: 'Physics', color: 'bg-blue-500' },
+                            { title: 'Chemistry', color: 'bg-emerald-500' },
+                            { title: 'Mathematics', color: 'bg-[#ED6F63]' }
+                        ].map((col) => (React.createElement("div", { key: col.title, className: "bg-[#2D2926]/95 text-[#F7EFE2] px-4 py-2.5 rounded-xl flex items-center gap-2.5 shadow-xl border border-[#E5A93C]/30" },
+                            React.createElement("span", { className: `w-3 h-3 rounded-full ${col.color}` }),
+                            React.createElement("span", { className: "font-bold text-sm tracking-wide" }, col.title)))))),
+                        boardErrors.map((card) => {
+                            const pos = getCardDisplayCoords(card);
+                            const isDragging = draggingId === card.id;
+                            const isJustPinned = justPinnedId === card.id;
+                            return (React.createElement("div", { key: card.id, "data-board-card-id": card.id, onDragStart: (e) => e.preventDefault(), onPointerDown: (e) => handleCardPointerDown(e, card), onClick: (e) => {
+                                    e.stopPropagation();
+                                    if (!dragMovedRef.current)
+                                        setSelectedCard(card);
+                                }, style: {
+                                    transform: `translate3d(${pos.x}px, ${pos.y}px, 0) rotate(${isDragging ? 0 : pos.rotation}deg) scale(${isDragging ? 1.04 : 1})`,
+                                    transition: isDragging
+                                        ? 'none'
+                                        : 'box-shadow 250ms ease'
+                                }, className: `group absolute w-[305px] bg-[#EDE2CE] text-[#2D2926] rounded-md p-3.5 pt-6 select-none border border-[#2D2926]/15 [touch-action:none] will-change-transform ${isDragging
+                                    ? 'z-40 shadow-[0_24px_38px_rgba(24,18,14,0.52)] cursor-grabbing'
+                                    : 'z-10 hover:z-30 shadow-[0_10px_22px_rgba(32,23,16,0.34)] hover:shadow-[0_18px_32px_rgba(32,23,16,0.44)] cursor-grab'} ${isJustPinned ? 'animate-card-drop' : ''}` },
+                                React.createElement("div", { className: "absolute -top-3.5 left-1/2 -translate-x-1/2 z-20 flex items-center justify-center" },
+                                    isJustPinned && (React.createElement("span", { className: "absolute w-7 h-7 rounded-full border-2 border-[#E5A93C] animate-pin-ripple pointer-events-none" })),
+                                    React.createElement(PinHardware, { styleId: card.pinStyle, isDragging: isDragging })),
+                                React.createElement("div", { className: "flex items-center justify-between gap-1.5 mb-2" },
+                                    React.createElement("span", { className: "text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#2D2926] text-[#F7EFE2]" }, card.subject),
+                                    React.createElement("span", { className: "text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#ED6F63]/20 text-[#9E352B] border border-[#ED6F63]/30" }, card.mistakeType)),
+                                React.createElement("h3", { className: "font-bold text-xs text-[#2D2926] truncate mb-2" }, card.chapter),
+                                React.createElement("div", { className: "relative rounded border border-[#2D2926]/20 overflow-hidden bg-[#E5D7BE] h-36 flex items-center justify-center" },
+                                    React.createElement("img", { src: card.imageUrl, alt: card.chapter, draggable: false, className: "w-full h-full object-cover" }),
+                                    card.mastered && (React.createElement("div", { className: "absolute inset-0 bg-emerald-950/20 flex items-center justify-center" },
+                                        React.createElement("span", { className: "px-3 py-1 border-2 border-emerald-700 text-emerald-900 bg-[#EDE2CE]/95 font-black text-xs tracking-widest uppercase rounded -rotate-12 shadow" }, "MASTERED")))),
+                                React.createElement("p", { className: "text-[11px] text-[#4F433A] line-clamp-2 mt-2.5 leading-relaxed" }, card.whyWrong || 'Click card to inspect solution & mistake notes...'),
+                                React.createElement("div", { className: "mt-3 pt-2 border-t border-[#2D2926]/15 flex items-center justify-between text-[11px]" },
+                                    React.createElement("button", { onClick: (e) => {
+                                            e.stopPropagation();
+                                            setShareToClassCard(card);
+                                        }, className: "text-[#5C4D42] hover:text-[#ED6F63] font-semibold flex items-center gap-1 cursor-pointer" },
+                                        React.createElement(Share2, { className: "w-3 h-3" }),
+                                        " Post to Class"),
+                                    React.createElement("span", { className: "text-[#7A695A] font-medium group-hover:text-[#2D2926]" }, "Flip / Edit \u2192"))));
+                        })),
+                    React.createElement("div", { className: "absolute bottom-4 right-4 z-20 px-3 py-1.5 rounded-xl bg-[#2D2926]/90 backdrop-blur-md border border-[#E5A93C]/20 text-[11px] text-[#D8CBB8] flex items-center gap-2 pointer-events-none shadow-lg" },
+                        React.createElement(Hand, { className: "w-3.5 h-3.5 text-[#E5A93C]" }),
+                        React.createElement("span", null, "Drag board to pan \u2022 Drag pins to arrange"))))),
+            activeTab === 'feed' && (React.createElement(AllErrorsFeedView, { errors: errors, onSelectCard: setSelectedCard, onToggleMastered: handleToggleMastered, onShareCard: setShareToClassCard, onOpenCapture: () => {
+                    setCaptureTargetClassId(null);
+                    setIsCaptureOpen(true);
+                } })),
+            activeTab === 'classes' && (React.createElement(ClassBoardsView, { classes: classes, onCreateClass: handleCreateClass, onJoinClass: handleJoinClass, onLeaveClass: handleLeaveClass, onCloneToPersonal: handleCloneClassCardToPersonal, onUpdateClassCardPos: handleUpdateClassCardPosition, onAddComment: handleAddClassComment, onUpvoteComment: handleUpvoteClassComment, onOpenAddQuestionToClass: (classId) => {
+                    setCaptureTargetClassId(classId);
+                    setIsCaptureOpen(true);
+                } })),
+            toastMessage && (React.createElement("div", { className: "fixed bottom-5 right-5 z-50 bg-[#2D2926] text-[#F7EFE2] px-4 py-3 rounded-xl shadow-2xl border border-[#ED6F63]/50 flex items-center gap-2.5 text-xs font-medium" },
+                React.createElement("span", { className: "w-2 h-2 rounded-full bg-[#ED6F63]" }),
+                React.createElement("span", null, toastMessage)))),
+        isCaptureOpen && (React.createElement(CaptureQuestionModal, { initialImage: pastedClipboardImage, targetClassId: captureTargetClassId, onClose: () => {
+                setIsCaptureOpen(false);
+                setCaptureTargetClassId(null);
+                setPastedClipboardImage(null);
+            }, onSaveBatch: (items) => handleAddErrorsBatch(items, captureTargetClassId) })),
+        selectedCard && (React.createElement(CardInspectorModal, { card: selectedCard, onClose: () => setSelectedCard(null), onUpdate: handleUpdateError, onDelete: handleDeleteError, onShare: () => {
+                setShareToClassCard(selectedCard);
+                setSelectedCard(null);
+            } })),
+        shareToClassCard && (React.createElement("div", { className: "fixed inset-0 z-50 bg-[#1B1715]/75 backdrop-blur-sm flex items-center justify-center p-4" },
+            React.createElement("div", { className: "bg-[#2D2926] border border-[#E5A93C]/25 rounded-2xl max-w-md w-full p-6 text-[#F7EFE2] shadow-2xl" },
+                React.createElement("div", { className: "flex items-center justify-between mb-4" },
+                    React.createElement("h3", { className: "font-bold text-base flex items-center gap-2" },
+                        React.createElement(Share2, { className: "w-4 h-4 text-[#ED6F63]" }),
+                        " Post Error to Class Board"),
+                    React.createElement("button", { onClick: () => setShareToClassCard(null), className: "text-[#B8A992] hover:text-[#F7EFE2] cursor-pointer" },
+                        React.createElement(X, { className: "w-5 h-5" }))),
+                React.createElement("p", { className: "text-xs text-[#C7B8A1] mb-4" },
+                    "Select which study room corkboard you want to pin ",
+                    React.createElement("strong", { className: "text-[#F7EFE2]" }, shareToClassCard.chapter),
+                    " onto:"),
+                React.createElement("div", { className: "space-y-2" }, classes.length === 0 ? (React.createElement("p", { className: "text-xs text-[#A89882] py-4 text-center" }, "You haven't joined any classes yet. Go to Class Boards to create or join one!")) : (classes.map((cls) => (React.createElement("button", { key: cls.id, onClick: () => handlePostPersonalCardToClass(shareToClassCard, cls.id), className: "w-full p-3.5 rounded-xl bg-[#231F1C] hover:bg-[#3A332E] border border-white/10 hover:border-[#ED6F63] text-left flex items-center justify-between transition-all cursor-pointer" },
+                    React.createElement("div", null,
+                        React.createElement("div", { className: "font-semibold text-sm text-[#F7EFE2]" }, cls.name),
+                        React.createElement("div", { className: "text-[11px] text-[#B8A992]" },
+                            "Code: ",
+                            cls.code,
+                            " \u2022 ",
+                            cls.cards.length,
+                            " pinned errors")),
+                    React.createElement("span", { className: "px-3 py-1 rounded-lg bg-[#ED6F63] text-[#F7EFE2] text-xs font-semibold" }, "Pin Here")))))))))));
+}
+// ============================================================================
+// VIEW 2: SCROLLABLE ALL ERRORS VAULT (WARM PARCHMENT THEME, ZERO WHITE)
+// ============================================================================
+function AllErrorsFeedView({ errors, onSelectCard, onToggleMastered, onShareCard, onOpenCapture }) {
+    const [searchQuery, setSearchQuery] = useState('');
+    const [subjectFilter, setSubjectFilter] = useState('All');
+    const [mistakeFilter, setMistakeFilter] = useState('All');
+    const [statusFilter, setStatusFilter] = useState('All');
+    const [activeRecallMode, setActiveRecallMode] = useState(false);
+    const [revealedIds, setRevealedIds] = useState({});
+    const [deck,setDeck] = useState([]);
+    const [round,setRound] = useState(0);
+    const [shown,setShown] = useState(false);
+    const [results,setResults] = useState([]);
+    const [streak,setStreak] = useState(0);
+    const filtered = errors.filter((item) => {
+        const matchesSearch = item.chapter.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            item.whyWrong.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            item.correctApproach.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchesSubj = subjectFilter === 'All' ||
+            (subjectFilter === 'Chemistry' ? item.subject.includes('Chemistry') : item.subject === subjectFilter);
+        const matchesMistake = mistakeFilter === 'All' || item.mistakeType === mistakeFilter;
+        const matchesStatus = statusFilter === 'All' ||
+            (statusFilter === 'Mastered' && item.mastered) ||
+            (statusFilter === 'Unresolved' && !item.mastered);
+        return matchesSearch && matchesSubj && matchesMistake && matchesStatus;
+    });
+    const launch = (pool = filtered) => {
+        const shuffled = [...pool];
+        for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+        setDeck(shuffled); setRound(0); setShown(false); setResults([]); setStreak(0); setActiveRecallMode(true);
+    };
+    const grade = (ok) => {setResults(prev=>[...prev,{card:deck[round],ok}]);setStreak(v=>ok?v+1:0);setShown(false);setRound(v=>v+1);};
+    if(activeRecallMode){
+        const h=React.createElement, card=deck[round], score=results.filter(r=>r.ok).length;
+        const btn=(label,fn,style='bg-[#2D2926] text-[#F7EFE2]')=>h('button',{onClick:fn,className:'rounded-xl px-5 py-3 font-bold cursor-pointer '+style},label);
+        return h('div',{className:'flex-1 overflow-y-auto bg-[#DFD2BC] text-[#2D2926] p-5'},
+          h('div',{className:'max-w-3xl mx-auto space-y-5'},
+            h('div',{className:'flex items-center justify-between gap-3'},h('div',null,h('p',{className:'text-xs uppercase tracking-widest font-bold text-[#9E352B]'},'Recall challenge'),h('h2',{className:'text-2xl font-extrabold'},'Beat your mistakes')),btn('Exit game',()=>setActiveRecallMode(false),'bg-[#EDE2CE]')),
+            h('div',{className:'grid grid-cols-3 gap-3'},...[['XP',score*100],['Streak',streak],['Completed',round+' / '+deck.length]].map(([label,value])=>h('div',{key:label,className:'rounded-xl bg-[#EDE2CE] p-3 text-center'},h('p',{className:'text-xs uppercase font-bold'},label),h('p',{className:'text-2xl font-extrabold'},value)))),
+            h('div',{className:'h-2 rounded-full bg-[#C8B69B] overflow-hidden'},h('div',{className:'h-full bg-[#ED6F63] transition-all',style:{width:(deck.length?round/deck.length*100:0)+'%'}})),
+            card?h('div',{key:card.id,className:'rounded-2xl bg-[#EDE2CE] shadow-lg p-5 space-y-4'},
+              h('p',{className:'text-xs font-bold uppercase tracking-wider'},'Question '+(round+1)+' of '+deck.length+' • '+card.subject),
+              h('h3',{className:'text-lg font-bold'},card.chapter),
+              h('img',{src:card.imageUrl,alt:'Question',className:'w-full max-h-[55vh] object-contain rounded-xl bg-[#DFD2BC]'}),
+              !shown?h('div',{className:'text-center space-y-3'},h('p',null,'Solve it on paper before revealing the answer.'),btn('Reveal solution',()=>setShown(true),'bg-[#ED6F63] text-white')):h('div',{className:'space-y-4'},h('div',{className:'rounded-xl bg-[#DFD2BC] p-4 whitespace-pre-wrap'},h('p',{className:'font-bold text-[#9E352B]'},'Why I got it wrong'),h('p',null,card.whyWrong||'No note saved.'),h('p',{className:'font-bold text-emerald-800 mt-3'},'Correct approach'),h('p',null,card.correctApproach||'No solution saved.')),h('p',{className:'font-bold text-center'},'How did you do?'),h('div',{className:'flex flex-wrap justify-center gap-3'},btn('Need practice',()=>grade(false),'bg-[#ED6F63] text-white'),btn('Got it right +100 XP',()=>grade(true),'bg-emerald-800 text-white')))):h('div',{className:'rounded-2xl bg-[#EDE2CE] p-8 text-center space-y-4'},h('h2',{className:'text-3xl font-extrabold'},deck.length?'Round complete!':'No questions yet'),h('p',null,deck.length?score+' of '+deck.length+' recalled correctly.':'Add questions or clear your filters to play.'),h('div',{className:'flex flex-wrap justify-center gap-3'},deck.length>0&&btn('Play again',()=>launch(deck)),results.some(r=>!r.ok)&&btn('Retry missed',()=>launch(results.filter(r=>!r.ok).map(r=>r.card)),'bg-[#ED6F63] text-white'),btn('Back to vault',()=>setActiveRecallMode(false),'bg-[#DFD2BC]')))));
+    }
+    const toggleReveal = (id) => {
+        setRevealedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+    };
+    return (React.createElement("div", { className: "flex-1 overflow-y-auto bg-[#DFD2BC] text-[#2D2926]" },
+        React.createElement("div", { className: "sticky top-0 z-20 bg-[#DFD2BC]/95 backdrop-blur-md border-b border-[#2D2926]/15 px-6 py-4" },
+            React.createElement("div", { className: "max-w-6xl mx-auto flex flex-col gap-3" },
+                React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-3" },
+                    React.createElement("div", null,
+                        React.createElement("h2", { className: "text-xl font-extrabold text-[#2D2926] tracking-tight" }, "All Errors Vault"),
+                        React.createElement("p", { className: "text-xs text-[#5C4D42]" }, "Scroll, filter chapter-wise, or toggle Active Recall Mode to re-solve blind before exams.")),
+                    React.createElement("div", { className: "flex items-center gap-2.5" },
+                        React.createElement("button", { onClick: () => {
+                                launch();
+                                setRevealedIds({});
+                            }, className: `px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 border transition-all cursor-pointer ${activeRecallMode
+                                ? 'bg-[#2D2926] text-[#F7EFE2] border-[#2D2926] shadow-md'
+                                : 'bg-[#EDE2CE] text-[#2D2926] border-[#2D2926]/20 hover:border-[#ED6F63]'}` },
+                            activeRecallMode ? React.createElement(EyeOff, { className: "w-4 h-4 text-[#ED6F63]" }) : React.createElement(Eye, { className: "w-4 h-4 text-[#ED6F63]" }),
+                            React.createElement("span", null,
+                                "Active Recall Mode: ",
+                                activeRecallMode ? 'ON' : 'OFF')),
+                        React.createElement("button", { onClick: onOpenCapture, className: "px-3.5 py-2 rounded-xl bg-[#ED6F63] hover:brightness-105 text-[#F7EFE2] text-xs font-bold flex items-center gap-1.5 shadow cursor-pointer" },
+                            React.createElement(Plus, { className: "w-4 h-4" }),
+                            " Add Error"))),
+                React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" },
+                    React.createElement("div", { className: "relative" },
+                        React.createElement(Search, { className: "w-4 h-4 text-[#7A695A] absolute left-3 top-1/2 -translate-y-1/2" }),
+                        React.createElement("input", { type: "text", value: searchQuery, onChange: (e) => setSearchQuery(e.target.value), placeholder: "Search chapter, formula, note...", className: "w-full pl-9 pr-3 py-2 rounded-xl bg-[#EDE2CE] border border-[#2D2926]/20 text-xs text-[#2D2926] placeholder-[#7A695A] focus:outline-none focus:border-[#ED6F63]" })),
+                    React.createElement("select", { value: subjectFilter, onChange: (e) => setSubjectFilter(e.target.value), className: "px-3 py-2 rounded-xl bg-[#EDE2CE] border border-[#2D2926]/20 text-xs font-medium text-[#2D2926] focus:outline-none focus:border-[#ED6F63]" },
+                        React.createElement("option", { value: "All" }, "All Subjects"),
+                        React.createElement("option", { value: "Physics" }, "Physics"),
+                        React.createElement("option", { value: "Chemistry" }, "Chemistry (All)"),
+                        React.createElement("option", { value: "Mathematics" }, "Mathematics")),
+                    React.createElement("select", { value: mistakeFilter, onChange: (e) => setMistakeFilter(e.target.value), className: "px-3 py-2 rounded-xl bg-[#EDE2CE] border border-[#2D2926]/20 text-xs font-medium text-[#2D2926] focus:outline-none focus:border-[#ED6F63]" },
+                        React.createElement("option", { value: "All" }, "All Mistake Types"),
+                        MISTAKE_TYPES.map((m) => (React.createElement("option", { key: m, value: m }, m)))),
+                    React.createElement("select", { value: statusFilter, onChange: (e) => setStatusFilter(e.target.value), className: "px-3 py-2 rounded-xl bg-[#EDE2CE] border border-[#2D2926]/20 text-xs font-medium text-[#2D2926] focus:outline-none focus:border-[#ED6F63]" },
+                        React.createElement("option", { value: "All" },
+                            "All Status (",
+                            errors.length,
+                            ")"),
+                        React.createElement("option", { value: "Unresolved" }, "Needs Revision"),
+                        React.createElement("option", { value: "Mastered" }, "Mastered"))))),
+        React.createElement("div", { className: "max-w-6xl mx-auto p-6" }, filtered.length === 0 ? (React.createElement("div", { className: "text-center py-20 bg-[#EDE2CE] rounded-2xl border border-dashed border-[#2D2926]/25" },
+            React.createElement("p", { className: "text-sm font-semibold text-[#2D2926]" }, "No error cards match your current filters."),
+            React.createElement("p", { className: "text-xs text-[#6E5D4F] mt-1" }, "Try clearing filters or clip a new JEE question."))) : (React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" }, filtered.map((card) => {
+            const isHidden = activeRecallMode && !revealedIds[card.id];
+            return (React.createElement("div", { key: card.id, className: "bg-[#EDE2CE] rounded-2xl border border-[#2D2926]/15 shadow-sm hover:shadow-lg transition-all overflow-hidden flex flex-col justify-between" },
+                React.createElement("div", null,
+                    React.createElement("div", { className: "p-4 pb-2 flex items-center justify-between gap-2" },
+                        React.createElement("span", { className: "px-2.5 py-0.5 rounded-md bg-[#2D2926] text-[#F7EFE2] text-[10px] font-bold uppercase" }, card.subject),
+                        React.createElement("span", { className: "px-2.5 py-0.5 rounded-full bg-[#ED6F63]/20 text-[#9E352B] text-[10px] font-semibold" }, card.mistakeType)),
+                    React.createElement("h3", { className: "px-4 font-bold text-sm text-[#2D2926] mb-3" }, card.chapter),
+                    React.createElement("div", { onClick: () => onSelectCard(card), className: "mx-4 rounded-xl overflow-hidden border border-[#2D2926]/20 bg-[#E5D7BE] h-44 cursor-pointer relative group" },
+                        React.createElement("img", { src: card.imageUrl, alt: card.chapter, className: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" })),
+                    React.createElement("div", { className: "p-4 relative" },
+                        React.createElement("div", { className: isHidden ? 'blur-md select-none pointer-events-none opacity-40' : '' },
+                            React.createElement("div", { className: "mb-2" },
+                                React.createElement("span", { className: "text-[10px] font-bold uppercase tracking-wider text-[#ED6F63]" }, "Why I Got It Wrong"),
+                                React.createElement("p", { className: "text-xs text-[#3D332C] mt-0.5" }, card.whyWrong || '—')),
+                            React.createElement("div", null,
+                                React.createElement("span", { className: "text-[10px] font-bold uppercase tracking-wider text-emerald-800" }, "Key Takeaway / Approach"),
+                                React.createElement("p", { className: "text-xs text-[#3D332C] mt-0.5" }, card.correctApproach || '—'))),
+                        isHidden && (React.createElement("div", { className: "absolute inset-0 flex items-center justify-center p-4" },
+                            React.createElement("button", { onClick: () => toggleReveal(card.id), className: "px-4 py-2 rounded-xl bg-[#2D2926] hover:bg-[#ED6F63] text-[#F7EFE2] text-xs font-bold shadow-lg flex items-center gap-1.5 transition-colors cursor-pointer" },
+                                React.createElement(Eye, { className: "w-3.5 h-3.5" }),
+                                " Reveal Mistake & Solution"))))),
+                React.createElement("div", { className: "px-4 py-3 bg-[#E3D5BD] border-t border-[#2D2926]/10 flex items-center justify-between" },
+                    React.createElement("button", { onClick: () => onToggleMastered(card.id), className: `text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${card.mastered ? 'text-emerald-800' : 'text-[#5C4D42] hover:text-[#2D2926]'}` },
+                        React.createElement(CheckCircle2, { className: "w-4 h-4" }),
+                        React.createElement("span", null, card.mastered ? 'Mastered' : 'Mark Mastered')),
+                    React.createElement("div", { className: "flex items-center gap-3" },
+                        React.createElement("button", { onClick: () => onShareCard(card), className: "text-xs font-semibold text-[#5C4D42] hover:text-[#ED6F63] cursor-pointer" }, "Share"),
+                        React.createElement("button", { onClick: () => onSelectCard(card), className: "text-xs font-bold text-[#2D2926] hover:text-[#ED6F63] cursor-pointer" }, "Inspect \u2192")))));
+        }))))));
+}
+// ============================================================================
+// VIEW 3: COLLABORATIVE CLASS BOARDS (FREEFORM PIN DRAGGING + ZOOM + SYNC)
+// ============================================================================
+function ClassBoardsView({ classes, onCreateClass, onJoinClass, onLeaveClass, onCloneToPersonal, onUpdateClassCardPos, onAddComment, onUpvoteComment, onOpenAddQuestionToClass }) {
+    const [selectedClassId, setSelectedClassId] = useState(classes[0]?.id || null);
+    const [showCreateModal, setShowCreateModal] = useState(false);
+    const [showJoinModal, setShowJoinModal] = useState(false);
+    const [confirmLeaveClassId, setConfirmLeaveClassId] = useState(null);
+    const [newClassName, setNewClassName] = useState('');
+    const [newClassDesc, setNewClassDesc] = useState('');
+    const [joinCode, setJoinCode] = useState('');
+    const [copiedCode, setCopiedCode] = useState(false);
+    const [activeDiscussionCardId, setActiveDiscussionCardId] = useState(null);
+    const [commentInput, setCommentInput] = useState('');
+    const [subjectFilter, setSubjectFilter] = useState('All');
+    const [classBoardLayout, setClassBoardLayout] = useState('freeform'); // 'freeform' | 'columns'
+    // Class Corkboard Pan & Zoom State
+    const [classZoom, setClassZoom] = useState(1);
+    const [classPan, setClassPan] = useState({ x: 0, y: 0 });
+    const [isPanningClassBoard, setIsPanningClassBoard] = useState(false);
+    const classPanStartRef = useRef({ mouseX: 0, mouseY: 0, panX: 0, panY: 0 });
+    const classBoardRef = useRef(null);
+    // Class Card Dragging State
+    const [draggingClassCardId, setDraggingClassCardId] = useState(null);
+    const [justDroppedClassCardId, setJustDroppedClassCardId] = useState(null);
+    const classDragOffsetRef = useRef({ x: 0, y: 0 });
+    const classDragMovedRef = useRef(false);
+    const classDragRef = useRef(null);
+    useEffect(() => {
+        if (!classes.find((c) => c.id === selectedClassId)) {
+            setSelectedClassId(classes[0]?.id || null);
+        }
+    }, [classes, selectedClassId]);
+    const activeClass = classes.find((c) => c.id === selectedClassId) || classes[0];
+    const activeDiscussionCard = activeClass?.cards.find((c) => c.id === activeDiscussionCardId);
+    const visibleClassCards = (activeClass?.cards || []).filter((c) => {
+        if (subjectFilter === 'All')
+            return true;
+        if (subjectFilter === 'Chemistry')
+            return c.subject.includes('Chemistry');
+        return c.subject === subjectFilter;
+    });
+    const getClassCardCoords = (card, index) => {
+        if (classBoardLayout === 'freeform') {
+            const fallbackX = 65 + (index % 3) * 345;
+            const fallbackY = 115 + Math.floor(index / 3) * 345;
+            return {
+                x: typeof card.x === 'number' ? card.x : fallbackX,
+                y: typeof card.y === 'number' ? card.y : fallbackY,
+                rotation: typeof card.rotation === 'number' ? card.rotation : (index % 2 === 0 ? -1.4 : 1.5)
+            };
+        }
+        const cols = ['Physics', 'Chemistry', 'Mathematics'];
+        const colKey = card.subject.includes('Chemistry') ? 'Chemistry' : card.subject;
+        const colIndex = Math.max(0, cols.indexOf(colKey));
+        const cardsInSameCol = visibleClassCards.filter((c) => {
+            const k = c.subject.includes('Chemistry') ? 'Chemistry' : c.subject;
+            return k === colKey;
+        });
+        const rowIndex = cardsInSameCol.findIndex((c) => c.id === card.id);
+        return {
+            x: 56 + colIndex * 350,
+            y: 205 + rowIndex * 365,
+            rotation: 0
+        };
+    };
+    const handleClassBoardPointerDown = (e) => {
+        if (draggingClassCardId)
+            return;
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+        setIsPanningClassBoard(true);
+        classPanStartRef.current = {
+            mouseX: e.clientX,
+            mouseY: e.clientY,
+            panX: classPan.x,
+            panY: classPan.y
+        };
+    };
+    const handleClassCardPointerDown = (e, card, currentPos) => {
+        e.stopPropagation();
+        if (classBoardLayout !== 'freeform')
+            return;
+        const rect = classBoardRef.current?.getBoundingClientRect();
+        if (!rect)
+            return;
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+        classDragRef.current = { id: card.id, x: currentPos.x, y: currentPos.y, element: e.currentTarget };
+        setDraggingClassCardId(card.id);
+        classDragMovedRef.current = false;
+        classDragOffsetRef.current = {
+            x: (e.clientX - rect.left - classPan.x) / classZoom - currentPos.x,
+            y: (e.clientY - rect.top - classPan.y) / classZoom - currentPos.y
+        };
+    };
+    const handleClassBoardPointerMove = (e) => {
+        const drag = classDragRef.current;
+        if (drag && activeClass) {
+            const rect = classBoardRef.current?.getBoundingClientRect();
+            if (!rect)
+                return;
+            const nextX = Math.max(20, Math.min(5800, (e.clientX - rect.left - classPan.x) / classZoom - classDragOffsetRef.current.x));
+            const nextY = Math.max(60, Math.min(4300, (e.clientY - rect.top - classPan.y) / classZoom - classDragOffsetRef.current.y));
+            drag.x = nextX;
+            drag.y = nextY;
+            classDragMovedRef.current = true;
+            if (drag.element)
+                drag.element.style.transform = `translate3d(${nextX}px, ${nextY}px, 0) rotate(0deg) scale(1.04)`;
+            return;
+        }
+        if (isPanningClassBoard) {
+            const dx = e.clientX - classPanStartRef.current.mouseX;
+            const dy = e.clientY - classPanStartRef.current.mouseY;
+            setClassPan({
+                x: Math.max(-5200, Math.min(900, classPanStartRef.current.panX + dx)),
+                y: Math.max(-3900, Math.min(700, classPanStartRef.current.panY + dy))
+            });
+        }
+    };
+    const handleClassBoardPointerUp = () => {
+        const drag = classDragRef.current;
+        if (drag) {
+            if (classDragMovedRef.current && activeClass) {
+                onUpdateClassCardPos(activeClass.id, drag.id, drag.x, drag.y);
+                setJustDroppedClassCardId(drag.id);
+                setTimeout(() => setJustDroppedClassCardId(null), 650);
+            }
+            classDragRef.current = null;
+            setDraggingClassCardId(null);
+        }
+        if (isPanningClassBoard)
+            setIsPanningClassBoard(false);
+    };
+    const copyInviteCode = (code) => {
+        navigator.clipboard?.writeText(code);
+        setCopiedCode(true);
+        setTimeout(() => setCopiedCode(false), 2000);
+    };
+    return (React.createElement("div", { className: "flex-1 flex flex-col overflow-hidden bg-[#2D2926]" },
+        React.createElement("div", { className: "bg-[#2D2926] border-b border-[#E5A93C]/15 px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 z-20" },
+            React.createElement("div", { className: "flex items-center gap-2 overflow-x-auto" }, classes.map((cls) => (React.createElement("button", { key: cls.id, onClick: () => {
+                    setSelectedClassId(cls.id);
+                    setClassPan({ x: 0, y: 0 });
+                    setClassZoom(1);
+                }, className: `px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${activeClass?.id === cls.id
+                    ? 'bg-[#ED6F63] text-[#F7EFE2] shadow'
+                    : 'bg-[#231F1C] text-[#C7B8A1] hover:text-[#F7EFE2]'}` }, cls.name)))),
+            React.createElement("div", { className: "flex items-center gap-2" },
+                React.createElement("button", { onClick: () => setShowJoinModal(true), className: "px-3.5 py-2 rounded-xl bg-[#231F1C] hover:bg-[#3A332E] text-[#F7EFE2] text-xs font-semibold border border-[#E5A93C]/25 cursor-pointer" }, "Join via Code"),
+                React.createElement("button", { onClick: () => setShowCreateModal(true), className: "px-3.5 py-2 rounded-xl bg-[#ED6F63] hover:brightness-105 text-[#F7EFE2] text-xs font-bold flex items-center gap-1.5 cursor-pointer" },
+                    React.createElement(Plus, { className: "w-4 h-4" }),
+                    " Create Class"))),
+        !activeClass ? (React.createElement("div", { className: "flex-1 flex flex-col items-center justify-center p-8 text-center bg-[#231F1C]" },
+            React.createElement("div", { className: "w-16 h-16 rounded-2xl bg-[#2D2926] border border-[#E5A93C]/30 flex items-center justify-center mb-4" },
+                React.createElement(Users, { className: "w-8 h-8 text-[#ED6F63]" })),
+            React.createElement("h3", { className: "text-lg font-bold text-[#F7EFE2]" }, "No Active Class Boards"),
+            React.createElement("p", { className: "text-xs text-[#C7B8A1] max-w-md mt-1 mb-5" }, "Create a new study room for your coaching batch or join an existing board with a 6-character invite code."),
+            React.createElement("div", { className: "flex items-center gap-3" },
+                React.createElement("button", { onClick: () => setShowJoinModal(true), className: "px-4 py-2.5 rounded-xl bg-[#2D2926] hover:bg-[#3A332E] border border-[#E5A93C]/30 text-xs font-bold text-[#F7EFE2] cursor-pointer" }, "Join via Invite Code"),
+                React.createElement("button", { onClick: () => setShowCreateModal(true), className: "px-4 py-2.5 rounded-xl bg-[#ED6F63] text-xs font-bold text-[#F7EFE2] cursor-pointer" }, "+ Create New Class")))) : (React.createElement(React.Fragment, null,
+            React.createElement("div", { className: "bg-[#231F1C] px-6 py-3 border-b border-white/10 flex flex-wrap items-center justify-between gap-3" },
+                React.createElement("div", null,
+                    React.createElement("div", { className: "flex flex-wrap items-center gap-2.5" },
+                        React.createElement("h2", { className: "font-bold text-base text-[#F7EFE2]" }, activeClass.name),
+                        React.createElement("button", { onClick: () => copyInviteCode(activeClass.code), className: "px-2.5 py-1 rounded-lg bg-[#2D2926] hover:bg-[#3A332E] border border-[#E5A93C]/30 text-[11px] font-mono text-[#E5A93C] flex items-center gap-1.5 cursor-pointer", title: "Copy Invite Code" },
+                            React.createElement("span", null,
+                                "Code: ",
+                                activeClass.code),
+                            copiedCode ? React.createElement(Check, { className: "w-3 h-3 text-emerald-400" }) : React.createElement(Copy, { className: "w-3 h-3" }))),
+                    React.createElement("p", { className: "text-xs text-[#B8A992] mt-0.5" },
+                        activeClass.description,
+                        " \u2022 ",
+                        React.createElement("span", { className: "text-[#E5A93C]" },
+                            activeClass.members.length,
+                            " members"))),
+                React.createElement("div", { className: "flex flex-wrap items-center gap-2.5" },
+                    React.createElement("button", { onClick: () => onOpenAddQuestionToClass(activeClass.id), className: "px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#ED6F63] to-[#DF5A4E] hover:brightness-105 text-[#F7EFE2] text-xs font-bold shadow-md shadow-[#ED6F63]/25 flex items-center gap-1.5 cursor-pointer border border-[#E5A93C]/30" },
+                        React.createElement(Sparkles, { className: "w-3.5 h-3.5" }),
+                        React.createElement("span", null, "Add Question to Class")),
+                    React.createElement("div", { className: "flex items-center gap-1 bg-[#2D2926] p-1 rounded-xl border border-white/10" }, ['All', 'Physics', 'Chemistry', 'Mathematics'].map((s) => (React.createElement("button", { key: s, onClick: () => setSubjectFilter(s), className: `px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${subjectFilter === s ? 'bg-[#ED6F63] text-[#F7EFE2]' : 'text-[#C7B8A1] hover:text-[#F7EFE2]'}` }, s)))),
+                    React.createElement("button", { onClick: () => setConfirmLeaveClassId(activeClass.id), className: "px-3 py-2 rounded-xl bg-[#2D2926] hover:bg-red-950/70 text-[#C7B8A1] hover:text-red-300 border border-white/10 hover:border-red-500/40 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer", title: "Leave this Class Board" },
+                        React.createElement(LogOut, { className: "w-3.5 h-3.5" }),
+                        React.createElement("span", null, "Leave Class")))),
+            React.createElement("div", { ref: classBoardRef, onPointerDown: handleClassBoardPointerDown, onPointerMove: handleClassBoardPointerMove, onPointerUp: handleClassBoardPointerUp, onPointerCancel: handleClassBoardPointerUp, className: `flex-1 relative overflow-hidden ${isPanningClassBoard ? 'cursor-grabbing' : 'cursor-grab'}`, style: { backgroundColor: '#A67B5B', backgroundImage: 'radial-gradient(circle, rgba(91,52,28,.30) 1.4px, transparent 2.2px), radial-gradient(circle, rgba(247,210,164,.35) 1.6px, transparent 2.6px)', backgroundSize: `${16*classZoom}px ${16*classZoom}px, ${22*classZoom}px ${22*classZoom}px`, backgroundPosition: `${classPan.x}px ${classPan.y}px, ${classPan.x+3}px ${classPan.y+5}px`, touchAction: 'none' } },
+                React.createElement("div", { onPointerDown: (e) => e.stopPropagation(), className: "absolute top-4 right-4 z-20 flex items-center gap-2 bg-[#2D2926]/95 backdrop-blur-md p-1.5 rounded-2xl shadow-xl border border-[#E5A93C]/20" },
+                    React.createElement("div", { className: "flex bg-[#231F1C] p-1 rounded-xl border border-white/10" },
+                        React.createElement("button", { onClick: () => setClassBoardLayout('freeform'), className: `px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${classBoardLayout === 'freeform' ? 'bg-[#ED6F63] text-[#F7EFE2]' : 'text-[#C7B8A1] hover:text-[#F7EFE2]'}` }, "Freeform"),
+                        React.createElement("button", { onClick: () => {
+                                setClassBoardLayout('columns');
+                                setClassPan({ x: 0, y: 0 });
+                            }, className: `px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${classBoardLayout === 'columns' ? 'bg-[#ED6F63] text-[#F7EFE2]' : 'text-[#C7B8A1] hover:text-[#F7EFE2]'}` }, "Columns")),
+                    React.createElement("div", { className: "h-5 w-px bg-white/15 mx-0.5" }),
+                    React.createElement("button", { onClick: () => setClassZoom((z) => Math.max(0.25, Number((z - 0.1).toFixed(2)))), className: "p-1.5 rounded-lg text-[#D8CBB8] hover:text-[#F7EFE2] hover:bg-white/10 cursor-pointer", title: "Zoom Out" },
+                        React.createElement(ZoomOut, { className: "w-4 h-4" })),
+                    React.createElement("span", { className: "text-xs font-mono text-[#E5A93C] w-11 text-center" },
+                        Math.round(classZoom * 100),
+                        "%"),
+                    React.createElement("button", { onClick: () => setClassZoom((z) => Math.min(1.5, Number((z + 0.1).toFixed(2)))), className: "p-1.5 rounded-lg text-[#D8CBB8] hover:text-[#F7EFE2] hover:bg-white/10 cursor-pointer", title: "Zoom In" },
+                        React.createElement(ZoomIn, { className: "w-4 h-4" })),
+                    React.createElement("button", { onClick: () => {
+                            setClassZoom(1);
+                            setClassPan({ x: 0, y: 0 });
+                        }, className: "p-1.5 rounded-lg text-[#D8CBB8] hover:text-[#F7EFE2] hover:bg-white/10 cursor-pointer", title: "Reset View & Center Class Board" },
+                        React.createElement(RotateCcw, { className: "w-4 h-4" }))),
+                React.createElement("div", { className: "w-[6400px] h-[4800px] absolute top-0 left-0 origin-top-left", style: {
+                        transform: `translate3d(${classPan.x}px, ${classPan.y}px, 0) scale(${classZoom})`,
+                        transition: isPanningClassBoard ? 'none' : 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1)'
+                    } },
+                    classBoardLayout === 'columns' && (React.createElement("div", { className: "grid grid-cols-3 gap-6 px-14 pt-32 w-[1120px] relative z-10" }, [
+                        { title: 'Physics', color: 'bg-blue-500' },
+                        { title: 'Chemistry', color: 'bg-emerald-500' },
+                        { title: 'Mathematics', color: 'bg-[#ED6F63]' }
+                    ].map((col) => (React.createElement("div", { key: col.title, className: "bg-[#2D2926]/95 text-[#F7EFE2] px-4 py-2.5 rounded-xl flex items-center gap-2.5 shadow-xl border border-[#E5A93C]/30" },
+                        React.createElement("span", { className: `w-3 h-3 rounded-full ${col.color}` }),
+                        React.createElement("span", { className: "font-bold text-sm tracking-wide" }, col.title)))))),
+                    visibleClassCards.length === 0 ? (React.createElement("div", { className: "m-16 w-[440px] bg-[#2D2926]/90 text-[#F7EFE2] p-8 rounded-2xl text-center border border-[#E5A93C]/25 shadow-2xl" },
+                        React.createElement(Users, { className: "w-10 h-10 text-[#ED6F63] mx-auto mb-2" }),
+                        React.createElement("h3", { className: "font-bold text-base" }, "No questions pinned on this board yet"),
+                        React.createElement("p", { className: "text-xs text-[#C7B8A1] mt-1 mb-4" }, "Click \u201CAdd Question to Class\u201D above to pin a question here and sync it to your personal vault!"),
+                        React.createElement("button", { onClick: () => onOpenAddQuestionToClass(activeClass.id), className: "px-4 py-2 rounded-xl bg-[#ED6F63] text-[#F7EFE2] text-xs font-bold cursor-pointer" }, "+ Pin First Question"))) : (visibleClassCards.map((card, idx) => {
+                        const pos = getClassCardCoords(card, idx);
+                        const isDragging = draggingClassCardId === card.id;
+                        const isJustDropped = justDroppedClassCardId === card.id;
+                        return (React.createElement("div", { key: card.id, "data-class-card-id": card.id, onDragStart: (e) => e.preventDefault(), onPointerDown: (e) => handleClassCardPointerDown(e, card, pos), onClick: (e) => {
+                                e.stopPropagation();
+                                if (!classDragMovedRef.current)
+                                    setActiveDiscussionCardId(card.id);
+                            }, style: {
+                                transform: `translate3d(${pos.x}px, ${pos.y}px, 0) rotate(${isDragging ? 0 : pos.rotation}deg) scale(${isDragging ? 1.04 : 1})`,
+                                transition: isDragging
+                                    ? 'none'
+                                    : 'box-shadow 250ms ease'
+                            }, className: `group absolute w-[305px] bg-[#EDE2CE] text-[#2D2926] rounded-md p-3.5 pt-6 select-none border border-[#2D2926]/15 [touch-action:none] will-change-transform ${isDragging
+                                ? 'z-40 shadow-[0_24px_38px_rgba(24,18,14,0.52)] cursor-grabbing'
+                                : 'z-10 hover:z-30 shadow-[0_10px_22px_rgba(32,23,16,0.34)] hover:shadow-[0_18px_32px_rgba(32,23,16,0.44)] cursor-grab'} ${isJustDropped ? 'animate-card-drop' : ''}` },
+                            React.createElement("div", { className: "absolute -top-3.5 left-1/2 -translate-x-1/2 z-20 flex items-center justify-center" },
+                                isJustDropped && (React.createElement("span", { className: "absolute w-7 h-7 rounded-full border-2 border-[#E5A93C] animate-pin-ripple pointer-events-none" })),
+                                React.createElement(PinHardware, { styleId: card.pinStyle || 'coral', isDragging: isDragging })),
+                            React.createElement("div", { className: "flex items-center justify-between gap-2 mb-2" },
+                                React.createElement("span", { className: "px-2 py-0.5 rounded-full bg-[#2D2926] text-[#F7EFE2] text-[10px] font-bold" },
+                                    "Pinned by ",
+                                    card.author),
+                                React.createElement("span", { className: "text-[10px] font-bold text-[#ED6F63]" }, card.subject)),
+                            React.createElement("h3", { className: "font-bold text-xs text-[#2D2926] truncate mb-2" }, card.chapter),
+                            React.createElement("div", { className: "rounded border border-[#2D2926]/20 overflow-hidden bg-[#E5D7BE] h-36" },
+                                React.createElement("img", { src: card.imageUrl, alt: card.chapter, draggable: false, className: "w-full h-full object-cover" })),
+                            React.createElement("p", { className: "text-[11px] text-[#4F433A] line-clamp-2 mt-2.5" }, card.whyWrong),
+                            React.createElement("div", { className: "mt-3 pt-2.5 border-t border-[#2D2926]/15 flex items-center justify-between gap-2" },
+                                React.createElement("button", { onClick: (e) => {
+                                        e.stopPropagation();
+                                        onCloneToPersonal(card);
+                                    }, className: "px-2.5 py-1 rounded-lg bg-[#ED6F63] hover:brightness-105 text-[#F7EFE2] text-[11px] font-bold flex items-center gap-1 cursor-pointer" },
+                                    React.createElement(BookmarkPlus, { className: "w-3.5 h-3.5" }),
+                                    " Save to My Board"),
+                                React.createElement("button", { onClick: (e) => {
+                                        e.stopPropagation();
+                                        setActiveDiscussionCardId(card.id);
+                                    }, className: "text-[11px] font-bold text-[#2D2926] hover:text-[#ED6F63] flex items-center gap-1 cursor-pointer" },
+                                    React.createElement(MessageSquare, { className: "w-3.5 h-3.5" }),
+                                    " ",
+                                    card.comments.length,
+                                    " Tips"))));
+                    }))),
+                React.createElement("div", { className: "absolute bottom-4 right-4 z-20 px-3 py-1.5 rounded-xl bg-[#2D2926]/90 backdrop-blur-md border border-[#E5A93C]/20 text-[11px] text-[#D8CBB8] flex items-center gap-2 pointer-events-none shadow-lg" },
+                    React.createElement(Hand, { className: "w-3.5 h-3.5 text-[#E5A93C]" }),
+                    React.createElement("span", null, "Drag pins to re-position \u2022 Drag board to pan"))))),
+        confirmLeaveClassId && (React.createElement("div", { className: "fixed inset-0 z-50 bg-[#1B1715]/80 backdrop-blur-sm flex items-center justify-center p-4" },
+            React.createElement("div", { className: "bg-[#2D2926] border border-red-500/30 rounded-2xl max-w-sm w-full p-6 text-[#F7EFE2] shadow-2xl" },
+                React.createElement("h3", { className: "font-bold text-base text-[#F7EFE2] flex items-center gap-2" },
+                    React.createElement(LogOut, { className: "w-4 h-4 text-[#ED6F63]" }),
+                    " Leave Class Board?"),
+                React.createElement("p", { className: "text-xs text-[#C7B8A1] mt-2 leading-relaxed" },
+                    "Are you sure you want to leave ",
+                    React.createElement("strong", { className: "text-[#F7EFE2]" }, activeClass?.name),
+                    "? Any questions you already saved or synced to your personal Corkboard & Error Vault will stay safe."),
+                React.createElement("div", { className: "flex justify-end gap-2 mt-5" },
+                    React.createElement("button", { onClick: () => setConfirmLeaveClassId(null), className: "px-4 py-2 rounded-xl bg-[#231F1C] hover:bg-[#3A332E] text-xs font-semibold text-[#D8CBB8] cursor-pointer" }, "Cancel"),
+                    React.createElement("button", { onClick: () => {
+                            onLeaveClass(confirmLeaveClassId);
+                            setConfirmLeaveClassId(null);
+                        }, className: "px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold text-[#F7EFE2] cursor-pointer" }, "Yes, Leave Class"))))),
+        activeDiscussionCard && (React.createElement("div", { className: "fixed inset-0 z-50 bg-[#1B1715]/80 backdrop-blur-sm flex items-center justify-center p-4" },
+            React.createElement("div", { className: "bg-[#2D2926] border border-[#E5A93C]/25 rounded-2xl max-w-4xl w-full max-h-[88vh] overflow-hidden grid grid-cols-1 md:grid-cols-2 shadow-2xl" },
+                React.createElement("div", { className: "p-6 bg-[#EDE2CE] text-[#2D2926] overflow-y-auto" },
+                    React.createElement("div", { className: "flex items-center justify-between mb-3" },
+                        React.createElement("span", { className: "px-2.5 py-1 rounded-full bg-[#2D2926] text-[#F7EFE2] text-[10px] font-bold" },
+                            "Pinned by ",
+                            activeDiscussionCard.author),
+                        React.createElement("span", { className: "text-xs font-bold text-[#ED6F63]" }, activeDiscussionCard.subject)),
+                    React.createElement("h3", { className: "font-extrabold text-base mb-3" }, activeDiscussionCard.chapter),
+                    React.createElement("img", { src: activeDiscussionCard.imageUrl, alt: activeDiscussionCard.chapter, className: "w-full rounded-xl border border-[#2D2926]/20 mb-4" }),
+                    React.createElement("div", { className: "space-y-3 text-xs" },
+                        React.createElement("div", { className: "p-3 rounded-xl bg-[#E3D5BD] border border-[#2D2926]/10" },
+                            React.createElement("div", { className: "font-bold text-[#ED6F63] uppercase text-[10px] mb-1" }, "Common Trap"),
+                            React.createElement("p", { className: "text-[#2D2926]" }, activeDiscussionCard.whyWrong)),
+                        React.createElement("div", { className: "p-3 rounded-xl bg-[#E3D5BD] border border-[#2D2926]/10" },
+                            React.createElement("div", { className: "font-bold text-emerald-800 uppercase text-[10px] mb-1" }, "Verified Solution"),
+                            React.createElement("p", { className: "text-[#2D2926]" }, activeDiscussionCard.correctApproach)))),
+                React.createElement("div", { className: "p-6 flex flex-col justify-between bg-[#2D2926] text-[#F7EFE2] max-h-[88vh]" },
+                    React.createElement("div", { className: "flex items-center justify-between pb-3 border-b border-white/10" },
+                        React.createElement("h4", { className: "font-bold text-sm flex items-center gap-2" },
+                            React.createElement(MessageSquare, { className: "w-4 h-4 text-[#ED6F63]" }),
+                            " Classmate Solutions & Tricks"),
+                        React.createElement("button", { onClick: () => setActiveDiscussionCardId(null), className: "text-[#B8A992] hover:text-[#F7EFE2] cursor-pointer" },
+                            React.createElement(X, { className: "w-5 h-5" }))),
+                    React.createElement("div", { className: "flex-1 overflow-y-auto py-4 space-y-3" }, activeDiscussionCard.comments.length === 0 ? (React.createElement("p", { className: "text-xs text-[#A89882] text-center py-10" }, "No classmate tips yet. Share a shorter method below!")) : (activeDiscussionCard.comments.map((cm) => (React.createElement("div", { key: cm.id, className: "p-3 rounded-xl bg-[#231F1C] border border-white/10" },
+                        React.createElement("div", { className: "flex items-center justify-between text-[11px] mb-1" },
+                            React.createElement("span", { className: "font-bold text-[#ED6F63]" }, cm.author),
+                            React.createElement("span", { className: "text-[#A89882]" }, cm.time)),
+                        React.createElement("p", { className: "text-xs text-[#E8DEC8] leading-relaxed" }, cm.text),
+                        React.createElement("button", { onClick: () => onUpvoteComment(activeClass.id, activeDiscussionCard.id, cm.id), className: "mt-2 inline-flex items-center gap-1 text-[11px] text-[#C7B8A1] hover:text-[#E5A93C] cursor-pointer" },
+                            React.createElement(ThumbsUp, { className: "w-3 h-3" }),
+                            " ",
+                            cm.upvotes,
+                            " Helpful")))))),
+                    React.createElement("form", { onSubmit: (e) => {
+                            e.preventDefault();
+                            onAddComment(activeClass.id, activeDiscussionCard.id, commentInput);
+                            setCommentInput('');
+                        }, className: "pt-3 border-t border-white/10 flex gap-2" },
+                        React.createElement("input", { type: "text", value: commentInput, onChange: (e) => setCommentInput(e.target.value), placeholder: "Add a short trick or approach...", className: "flex-1 px-3 py-2 rounded-xl bg-[#231F1C] border border-white/15 text-xs text-[#F7EFE2] placeholder-[#8A7968] focus:outline-none focus:border-[#ED6F63]" }),
+                        React.createElement("button", { type: "submit", className: "px-3.5 py-2 rounded-xl bg-[#ED6F63] text-[#F7EFE2] text-xs font-bold flex items-center gap-1 cursor-pointer" },
+                            React.createElement(Send, { className: "w-3.5 h-3.5" }))))))),
+        showCreateModal && (React.createElement("div", { className: "fixed inset-0 z-50 bg-[#1B1715]/80 backdrop-blur-sm flex items-center justify-center p-4" },
+            React.createElement("form", { onSubmit: (e) => {
+                    e.preventDefault();
+                    if (!newClassName.trim())
+                        return;
+                    const createdId = onCreateClass({ name: newClassName.trim(), description: newClassDesc.trim() });
+                    setSelectedClassId(createdId);
+                    setNewClassName('');
+                    setNewClassDesc('');
+                    setShowCreateModal(false);
+                }, className: "bg-[#2D2926] border border-[#E5A93C]/25 rounded-2xl max-w-md w-full p-6 text-[#F7EFE2] shadow-2xl space-y-4" },
+                React.createElement("div", { className: "flex items-center justify-between" },
+                    React.createElement("h3", { className: "font-bold text-base" }, "Create a Study Class Board"),
+                    React.createElement("button", { type: "button", onClick: () => setShowCreateModal(false), className: "text-[#B8A992] cursor-pointer" },
+                        React.createElement(X, { className: "w-5 h-5" }))),
+                React.createElement("div", null,
+                    React.createElement("label", { className: "block text-xs font-semibold text-[#C7B8A1] mb-1" }, "Class / Batch Name"),
+                    React.createElement("input", { type: "text", required: true, value: newClassName, onChange: (e) => setNewClassName(e.target.value), placeholder: "e.g., FIITJEE Pinnacle Batch 2027", className: "w-full px-3 py-2.5 rounded-xl bg-[#231F1C] border border-white/15 text-xs text-[#F7EFE2] placeholder-[#8A7968] focus:outline-none focus:border-[#ED6F63]" })),
+                React.createElement("div", null,
+                    React.createElement("label", { className: "block text-xs font-semibold text-[#C7B8A1] mb-1" }, "Description"),
+                    React.createElement("input", { type: "text", value: newClassDesc, onChange: (e) => setNewClassDesc(e.target.value), placeholder: "e.g., Daily mock test doubt & mistake board", className: "w-full px-3 py-2.5 rounded-xl bg-[#231F1C] border border-white/15 text-xs text-[#F7EFE2] placeholder-[#8A7968] focus:outline-none focus:border-[#ED6F63]" })),
+                React.createElement("button", { type: "submit", className: "w-full py-2.5 rounded-xl bg-[#ED6F63] text-[#F7EFE2] text-xs font-bold cursor-pointer" }, "Create Class & Generate Invite Code")))),
+        showJoinModal && (React.createElement("div", { className: "fixed inset-0 z-50 bg-[#1B1715]/80 backdrop-blur-sm flex items-center justify-center p-4" },
+            React.createElement("form", { onSubmit: (e) => {
+                    e.preventDefault();
+                    if (!joinCode.trim())
+                        return;
+                    const joinedId = onJoinClass(joinCode);
+                    setSelectedClassId(joinedId);
+                    setJoinCode('');
+                    setShowJoinModal(false);
+                }, className: "bg-[#2D2926] border border-[#E5A93C]/25 rounded-2xl max-w-md w-full p-6 text-[#F7EFE2] shadow-2xl space-y-4" },
+                React.createElement("div", { className: "flex items-center justify-between" },
+                    React.createElement("h3", { className: "font-bold text-base" }, "Join a Class Board"),
+                    React.createElement("button", { type: "button", onClick: () => setShowJoinModal(false), className: "text-[#B8A992] cursor-pointer" },
+                        React.createElement(X, { className: "w-5 h-5" }))),
+                React.createElement("div", null,
+                    React.createElement("label", { className: "block text-xs font-semibold text-[#C7B8A1] mb-1" }, "Enter Invite Code"),
+                    React.createElement("input", { type: "text", required: true, value: joinCode, onChange: (e) => setJoinCode(e.target.value), placeholder: "e.g., JEE-2027", className: "w-full px-3 py-2.5 rounded-xl bg-[#231F1C] border border-white/15 text-sm font-mono uppercase text-[#E5A93C] placeholder-[#8A7968] focus:outline-none focus:border-[#ED6F63]" })),
+                React.createElement("button", { type: "submit", className: "w-full py-2.5 rounded-xl bg-[#ED6F63] text-[#F7EFE2] text-xs font-bold cursor-pointer" }, "Join Class Corkboard"))))));
+}
+// ============================================================================
+// MODAL: CAPTURE & CLIP QUESTION (MULTI-FILE + PER-QUESTION SUBJECT/CHAPTER/NOTES)
+// ============================================================================
+function CaptureQuestionModal({ initialImage, targetClassId, onClose, onSaveBatch }) {
+    const makeQueueItem = (dataUrl, name, index = 0) => ({
+        id: `q-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 6)}`,
+        dataUrl,
+        name,
+        subject: 'Physics',
+        chapter: JEE_CHAPTERS.Physics[0],
+        customChapter: '',
+        mistakeType: MISTAKE_TYPES[0],
+        pinStyle: 'coral',
+        whyWrong: '',
+        correctApproach: ''
+    });
+    const [captureMode, setCaptureMode] = useState(initialImage ? 'preview' : 'upload');
+    const [queuedItems, setQueuedItems] = useState(initialImage ? [makeQueueItem(initialImage, 'Clipboard Screenshot', 0)] : []);
+    const [activePreviewIdx, setActivePreviewIdx] = useState(0);
+    const [rotationDeg, setRotationDeg] = useState(0);
+    const [highContrastScan, setHighContrastScan] = useState(false);
+    const [cameraError, setCameraError] = useState('');
+    const videoRef = useRef(null);
+    const streamRef = useRef(null);
+    useEffect(() => {
+        if (initialImage) {
+            setQueuedItems((prev) => {
+                const next = [...prev, makeQueueItem(initialImage, `Screenshot ${prev.length + 1}`, prev.length)];
+                setActivePreviewIdx(next.length - 1);
+                return next;
+            });
+            setCaptureMode('preview');
+        }
+    }, [initialImage]);
+    useEffect(() => {
+        let active = true;
+        const stopStream = () => {
+            if (streamRef.current) {
+                streamRef.current.getTracks().forEach((track) => track.stop());
+                streamRef.current = null;
+            }
+        };
+        if (captureMode === 'camera') {
+            setCameraError('');
+            if (!navigator.mediaDevices?.getUserMedia) {
+                setCameraError('Camera access is not supported in this browser. Switch to Paste or Upload.');
+                return;
+            }
+            navigator.mediaDevices
+                .getUserMedia({ video: { facingMode: 'environment' } })
+                .then((stream) => {
+                if (!active) {
+                    stream.getTracks().forEach((t) => t.stop());
+                    return;
+                }
+                streamRef.current = stream;
+                if (videoRef.current) {
+                    videoRef.current.srcObject = stream;
+                }
+            })
+                .catch(() => {
+                if (active) {
+                    setCameraError('Camera permission denied or unavailable. Use Paste (Ctrl+V) or Upload Files instead.');
+                }
+            });
+        }
+        else {
+            stopStream();
+        }
+        return () => {
+            active = false;
+            stopStream();
+        };
+    }, [captureMode]);
+    const updateActiveItem = (patch) => {
+        setQueuedItems((prev) => prev.map((item, idx) => (idx === activePreviewIdx ? { ...item, ...patch } : item)));
+    };
+    const snapWebcamPhoto = () => {
+        if (!videoRef.current)
+            return;
+        const video = videoRef.current;
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth || 640;
+        canvas.height = video.videoHeight || 480;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const snapped = canvas.toDataURL('image/jpeg', 0.92);
+        setQueuedItems((prev) => {
+            const next = [...prev, makeQueueItem(snapped, `Snap ${prev.length + 1}`, prev.length)];
+            setActivePreviewIdx(next.length - 1);
+            return next;
+        });
+        setRotationDeg(0);
+        setCaptureMode('preview');
+    };
+    const handleFilesUpload = (e) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length === 0)
+            return;
+        Promise.all(files.map((file, idx) => new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = (ev) => resolve(makeQueueItem(ev.target.result, file.name.replace(/\.[^/.]+$/, ''), idx));
+            reader.readAsDataURL(file);
+        }))).then((loadedItems) => {
+            setQueuedItems((prev) => {
+                const next = [...prev, ...loadedItems];
+                setActivePreviewIdx(prev.length);
+                return next;
+            });
+            setRotationDeg(0);
+            setCaptureMode('preview');
+        });
+        e.target.value = '';
+    };
+    const removeQueuedImage = (idxToRemove) => {
+        setQueuedItems((prev) => {
+            const next = prev.filter((_, i) => i !== idxToRemove);
+            if (next.length === 0) {
+                setCaptureMode('upload');
+                setActivePreviewIdx(0);
+            }
+            else {
+                setActivePreviewIdx(Math.min(activePreviewIdx, next.length - 1));
+            }
+            return next;
+        });
+    };
+    const processSingleDataUrl = (rawUrl) => new Promise((resolve) => {
+        if (rotationDeg === 0 && !highContrastScan) {
+            resolve(rawUrl);
+            return;
+        }
+        const img = new Image();
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const swap = rotationDeg % 180 !== 0;
+            canvas.width = swap ? img.height : img.width;
+            canvas.height = swap ? img.width : img.height;
+            const ctx = canvas.getContext('2d');
+            if (highContrastScan) {
+                ctx.filter = 'grayscale(100%) contrast(165%) brightness(112%)';
+            }
+            ctx.translate(canvas.width / 2, canvas.height / 2);
+            ctx.rotate((rotationDeg * Math.PI) / 180);
+            ctx.drawImage(img, -img.width / 2, -img.height / 2);
+            resolve(canvas.toDataURL('image/jpeg', 0.9));
+        };
+        img.onerror = () => resolve(rawUrl);
+        img.src = rawUrl;
+    });
+    const finalizeAndPin = async (e) => {
+        e.preventDefault();
+        try {
+        if (queuedItems.length === 0) {
+            const fallbackSvg = createSvgDataUrl(`
+        <rect width="420" height="220" fill="#EAE0CC"/>
+        <rect x="14" y="14" width="392" height="192" rx="10" fill="#E3D7C1" stroke="#2D2926" stroke-width="1.5"/>
+        <text x="28" y="45" font-family="monospace" font-size="11" fill="#ED6F63" font-weight="bold">PHYSICS • ${JEE_CHAPTERS.Physics[0]}</text>
+        <text x="28" y="82" font-family="sans-serif" font-size="14" fill="#2D2926" font-weight="bold">Logged JEE Error Note</text>
+      `);
+            onSaveBatch([
+                {
+                    subject: 'Physics',
+                    chapter: JEE_CHAPTERS.Physics[0],
+                    mistakeType: MISTAKE_TYPES[0],
+                    pinStyle: 'coral',
+                    imageUrl: fallbackSvg,
+                    whyWrong: '',
+                    correctApproach: ''
+                }
+            ]);
+            return;
+        }
+        const processedUrls = await Promise.all(queuedItems.map((item) => processSingleDataUrl(item.dataUrl)));
+        const batchPayload = queuedItems.map((item, idx) => ({
+            subject: item.subject,
+            chapter: item.customChapter.trim() || item.chapter,
+            mistakeType: item.mistakeType,
+            pinStyle: item.pinStyle,
+            imageUrl: processedUrls[idx],
+            whyWrong: item.whyWrong,
+            correctApproach: item.correctApproach
+        }));
+        onSaveBatch(batchPayload);
+        } catch(err) { alert("Unable to pin: " + err.message); }
+    };
+    const activeItem = queuedItems[activePreviewIdx] || {
+        subject: 'Physics',
+        chapter: JEE_CHAPTERS.Physics[0],
+        customChapter: '',
+        mistakeType: MISTAKE_TYPES[0],
+        pinStyle: 'coral',
+        whyWrong: '',
+        correctApproach: ''
+    };
+    return (React.createElement("div", { className: "fixed inset-0 z-50 bg-[#1B1715]/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" },
+        React.createElement("div", { className: "bg-[#2D2926] border border-[#E5A93C]/25 rounded-2xl max-w-2xl w-full text-[#F7EFE2] shadow-2xl overflow-hidden my-auto" },
+            React.createElement("div", { className: "px-6 py-4 border-b border-white/10 flex items-center justify-between" },
+                React.createElement("div", { className: "flex items-center gap-2.5" },
+                    React.createElement("div", { className: "w-8 h-8 rounded-lg bg-[#ED6F63] flex items-center justify-center" },
+                        React.createElement(Pin, { className: "w-4 h-4 text-[#F7EFE2] -rotate-45" })),
+                    React.createElement("div", null,
+                        React.createElement("h3", { className: "font-bold text-base" }, targetClassId ? 'Add Question(s) to Class + Personal Vault' : 'Clip Question(s) to Corkboard'),
+                        React.createElement("p", { className: "text-[11px] text-[#C7B8A1]" }, queuedItems.length > 1
+                            ? `Editing Question ${activePreviewIdx + 1} of ${queuedItems.length} — set individual subject, chapter & notes per question`
+                            : 'Clip a single question or select multiple images to label each one separately'))),
+                React.createElement("button", { onClick: onClose, className: "p-1.5 rounded-lg text-[#B8A992] hover:text-[#F7EFE2] hover:bg-white/10 cursor-pointer" },
+                    React.createElement(X, { className: "w-5 h-5" }))),
+            React.createElement("form", { onSubmit: finalizeAndPin, className: "flex flex-col" },
+                React.createElement("div", { className: "p-5 bg-[#231F1C]/80 border-b border-white/10 flex flex-col" },
+                    React.createElement("div", { className: "grid grid-cols-3 gap-1.5 bg-[#1B1715] p-1 rounded-xl mb-4" }, [
+                        { id: 'camera', label: 'Camera Snap', icon: Camera },
+                        { id: 'paste', label: 'Paste (Ctrl+V)', icon: Clipboard },
+                        { id: 'upload', label: 'Upload Multi', icon: Upload }
+                    ].map((tab) => {
+                        const Icon = tab.icon;
+                        return (React.createElement("button", { key: tab.id, type: "button", onClick: () => setCaptureMode(tab.id), className: `py-2 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${captureMode === tab.id ? 'bg-[#ED6F63] text-[#F7EFE2]' : 'text-[#C7B8A1] hover:text-[#F7EFE2]'}` },
+                            React.createElement(Icon, { className: "w-3.5 h-3.5" }),
+                            React.createElement("span", null, tab.label)));
+                    })),
+                    React.createElement("div", { className: "flex-1 min-h-[230px] rounded-xl bg-[#1B1715] border border-white/10 overflow-hidden flex flex-col items-center justify-center relative" },
+                        captureMode === 'camera' && (React.createElement(React.Fragment, null, cameraError ? (React.createElement("div", { className: "p-6 text-center" },
+                            React.createElement(AlertCircle, { className: "w-8 h-8 text-[#ED6F63] mx-auto mb-2" }),
+                            React.createElement("p", { className: "text-xs text-[#C7B8A1]" }, cameraError))) : (React.createElement(React.Fragment, null,
+                            React.createElement("video", { ref: videoRef, autoPlay: true, playsInline: true, className: "w-full h-60 object-cover" }),
+                            React.createElement("button", { type: "button", onClick: snapWebcamPhoto, className: "absolute bottom-3 px-4 py-2 rounded-full bg-[#ED6F63] hover:brightness-105 text-[#F7EFE2] text-xs font-bold shadow-xl flex items-center gap-2 cursor-pointer" },
+                                React.createElement(Camera, { className: "w-4 h-4" }),
+                                " Capture Photo"))))),
+                        captureMode === 'paste' && (React.createElement("div", { className: "p-6 text-center" },
+                            React.createElement(Clipboard, { className: "w-10 h-10 text-[#E5A93C] mx-auto mb-2" }),
+                            React.createElement("p", { className: "text-sm font-semibold text-[#F7EFE2]" }, "Press Ctrl+V (or Cmd+V)"),
+                            React.createElement("p", { className: "text-xs text-[#A89882] mt-1" }, "Paste one or multiple screenshots from your clipboard into the queue."))),
+                        captureMode === 'upload' && (React.createElement("label", { className: "p-6 text-center cursor-pointer w-full h-full flex flex-col items-center justify-center hover:bg-white/5 transition-colors" },
+                            React.createElement(Upload, { className: "w-10 h-10 text-[#ED6F63] mb-2" }),
+                            React.createElement("span", { className: "text-sm font-semibold text-[#F7EFE2]" }, "Select 1 or Multiple Question Images"),
+                            React.createElement("span", { className: "text-xs text-[#A89882] mt-1" }, "Select multiple files to label each question individually"),
+                            React.createElement("input", { type: "file", accept: "image/*", multiple: true, onChange: handleFilesUpload, className: "hidden" }))),
+                        captureMode === 'preview' && queuedItems[activePreviewIdx] && (React.createElement("div", { className: "w-full h-60 flex items-center justify-center bg-[#231F1C] p-2 relative" },
+                            React.createElement("img", { src: queuedItems[activePreviewIdx].dataUrl, alt: queuedItems[activePreviewIdx].name, style: {
+                                    transform: `rotate(${rotationDeg}deg)`,
+                                    filter: highContrastScan ? 'grayscale(100%) contrast(165%) brightness(112%)' : 'none'
+                                }, className: "max-h-full max-w-full object-contain transition-all" }),
+                            queuedItems.length > 1 && (React.createElement("span", { className: "absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#2D2926]/90 border border-[#E5A93C]/30 text-[11px] font-bold text-[#E5A93C]" },
+                                "Q",
+                                activePreviewIdx + 1,
+                                " of ",
+                                queuedItems.length,
+                                " \u2022 ",
+                                activeItem.subject))))),
+                    queuedItems.length > 0 && (React.createElement("div", { className: "mt-3 space-y-2.5" },
+                        React.createElement("div", { className: "flex items-center gap-2 overflow-x-auto pb-1" },
+                            queuedItems.map((item, idx) => (React.createElement("div", { key: item.id, onClick: () => {
+                                    setActivePreviewIdx(idx);
+                                    setCaptureMode('preview');
+                                }, className: `relative w-14 h-14 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer transition-all ${idx === activePreviewIdx
+                                    ? 'border-[#ED6F63] scale-105 shadow-md'
+                                    : 'border-white/15 opacity-75 hover:opacity-100'}` },
+                                React.createElement("img", { src: item.dataUrl, alt: item.name, className: "w-full h-full object-cover" }),
+                                React.createElement("span", { className: "absolute bottom-0 inset-x-0 bg-[#2D2926]/90 text-[9px] font-bold text-center text-[#E5A93C]" },
+                                    "Q",
+                                    idx + 1),
+                                React.createElement("button", { type: "button", onClick: (e) => {
+                                        e.stopPropagation();
+                                        removeQueuedImage(idx);
+                                    }, className: "absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-[#2D2926]/90 text-[#F7EFE2] hover:bg-[#ED6F63] flex items-center justify-center cursor-pointer", title: "Remove from batch" },
+                                    React.createElement(X, { className: "w-2.5 h-2.5" }))))),
+                            React.createElement("label", { className: "w-14 h-14 rounded-lg border border-dashed border-[#E5A93C]/40 hover:border-[#ED6F63] bg-[#1B1715] hover:bg-[#2D2926] flex flex-col items-center justify-center text-[#E5A93C] shrink-0 cursor-pointer transition-colors", title: "Add more images to this batch" },
+                                React.createElement(Plus, { className: "w-4 h-4" }),
+                                React.createElement("span", { className: "text-[9px] font-bold mt-0.5" }, "Add More"),
+                                React.createElement("input", { type: "file", accept: "image/*", multiple: true, onChange: handleFilesUpload, className: "hidden" }))),
+                        React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" },
+                            React.createElement("div", { className: "flex items-center gap-2" },
+                                React.createElement("button", { type: "button", onClick: () => setRotationDeg((r) => (r + 90) % 360), className: "px-2.5 py-1.5 rounded-lg bg-[#38322E] hover:bg-[#453E39] text-xs flex items-center gap-1.5 cursor-pointer text-[#E6D8C3]" },
+                                    React.createElement(RotateCw, { className: "w-3.5 h-3.5" }),
+                                    " Rotate 90\u00B0"),
+                                React.createElement("button", { type: "button", onClick: () => setHighContrastScan(!highContrastScan), className: `px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer border ${highContrastScan
+                                        ? 'bg-[#ED6F63] text-[#F7EFE2] border-[#ED6F63]'
+                                        : 'bg-[#38322E] text-[#E6D8C3] border-transparent'}` },
+                                    React.createElement(Contrast, { className: "w-3.5 h-3.5" }),
+                                    " Doc Scan Filter")),
+                            React.createElement("button", { type: "button", onClick: () => {
+                                    setQueuedItems([]);
+                                    setActivePreviewIdx(0);
+                                    setCaptureMode('upload');
+                                }, className: "text-xs text-[#C7B8A1] hover:text-[#F7EFE2] underline cursor-pointer" }, "Clear All"))))),
+                React.createElement("div", { className: "p-5 space-y-3.5" },
+                    queuedItems.length > 1 && (React.createElement("div", { className: "space-y-2" },
+                        React.createElement("div", { className: "flex flex-wrap gap-1.5", "aria-label": "Choose question to edit" }, queuedItems.map((item, idx) => (React.createElement("button", { key: item.id, type: "button", onClick: () => setActivePreviewIdx(idx), className: `px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${activePreviewIdx === idx ? 'bg-[#ED6F63] text-[#F7EFE2] border-[#ED6F63]' : 'bg-[#231F1C] text-[#C7B8A1] border-white/10 hover:border-[#E5A93C]/50'}` },
+                            "Q",
+                            idx + 1,
+                            item.whyWrong || item.correctApproach || item.customChapter ? ' •' : '')))),
+                        React.createElement("div", { className: "flex items-center justify-between bg-[#231F1C] px-3 py-2 rounded-xl border border-[#E5A93C]/25" },
+                            React.createElement("span", { className: "text-xs font-bold text-[#E5A93C]" },
+                                "Question #",
+                                activePreviewIdx + 1,
+                                " details ",
+                                React.createElement("span", { className: "font-normal text-[#B8A992]" }, "(saved separately)")),
+                            React.createElement("div", { className: "flex items-center gap-1.5" },
+                                React.createElement("button", { type: "button", disabled: activePreviewIdx === 0, onClick: () => setActivePreviewIdx((i) => Math.max(0, i - 1)), className: "px-2 py-0.5 rounded bg-[#2D2926] text-[11px] font-bold disabled:opacity-40 cursor-pointer" }, "\u2190 Prev Q"),
+                                React.createElement("button", { type: "button", disabled: activePreviewIdx >= queuedItems.length - 1, onClick: () => setActivePreviewIdx((i) => Math.min(queuedItems.length - 1, i + 1)), className: "px-2 py-0.5 rounded bg-[#2D2926] text-[11px] font-bold disabled:opacity-40 cursor-pointer" }, "Next Q \u2192"))))),
+                    React.createElement("div", { className: "grid grid-cols-2 gap-3" },
+                        React.createElement("div", null,
+                            React.createElement("label", { className: "block text-[11px] font-bold uppercase tracking-wider text-[#C7B8A1] mb-1" }, "Subject"),
+                            React.createElement("select", { value: activeItem.subject, onChange: (e) => {
+                                    const nextSubj = e.target.value;
+                                    updateActiveItem({
+                                        subject: nextSubj,
+                                        chapter: JEE_CHAPTERS[nextSubj][0]
+                                    });
+                                }, className: "w-full px-3 py-2 rounded-xl bg-[#231F1C] border border-white/15 text-xs text-[#F7EFE2] focus:outline-none focus:border-[#ED6F63]" }, Object.keys(JEE_CHAPTERS).map((subj) => (React.createElement("option", { key: subj, value: subj, className: "bg-[#2D2926]" }, subj))))),
+                        React.createElement("div", null,
+                            React.createElement("label", { className: "block text-[11px] font-bold uppercase tracking-wider text-[#C7B8A1] mb-1" }, "Mistake Category"),
+                            React.createElement("select", { value: activeItem.mistakeType, onChange: (e) => updateActiveItem({ mistakeType: e.target.value }), className: "w-full px-3 py-2 rounded-xl bg-[#231F1C] border border-white/15 text-xs text-[#F7EFE2] focus:outline-none focus:border-[#ED6F63]" }, MISTAKE_TYPES.map((m) => (React.createElement("option", { key: m, value: m, className: "bg-[#2D2926]" }, m)))))),
+                    React.createElement("div", null,
+                        React.createElement("label", { className: "block text-[11px] font-bold uppercase tracking-wider text-[#C7B8A1] mb-1" }, "JEE Chapter"),
+                        React.createElement("select", { value: activeItem.chapter, onChange: (e) => updateActiveItem({ chapter: e.target.value }), className: "w-full px-3 py-2 rounded-xl bg-[#231F1C] border border-white/15 text-xs text-[#F7EFE2] focus:outline-none focus:border-[#ED6F63]" }, (JEE_CHAPTERS[activeItem.subject] || JEE_CHAPTERS.Physics).map((ch) => (React.createElement("option", { key: ch, value: ch, className: "bg-[#2D2926]" }, ch)))),
+                        React.createElement("input", { type: "text", value: activeItem.customChapter, onChange: (e) => updateActiveItem({ customChapter: e.target.value }), placeholder: "Or type custom sub-topic / mock test name for this question...", className: "w-full mt-1.5 px-3 py-1.5 rounded-lg bg-[#231F1C]/70 border border-white/10 text-xs text-[#F7EFE2] placeholder-[#8A7968] focus:outline-none focus:border-[#ED6F63]" })),
+                    React.createElement("div", null,
+                        React.createElement("label", { className: "block text-[11px] font-bold uppercase tracking-wider text-[#C7B8A1] mb-1.5" }, "Pin & Clip Style"),
+                        React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 gap-2" }, PIN_STYLES.map((p) => (React.createElement("button", { key: p.id, type: "button", onClick: () => updateActiveItem({ pinStyle: p.id }), className: `px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 border cursor-pointer transition-all ${activeItem.pinStyle === p.id
+                                ? 'bg-[#3B3531] border-[#E5A93C] text-[#F7EFE2]'
+                                : 'bg-[#231F1C] border-white/10 text-[#C7B8A1] hover:text-[#F7EFE2]'}` },
+                            React.createElement("span", { className: "w-2.5 h-2.5 rounded-full shrink-0", style: { backgroundColor: p.color } }),
+                            React.createElement("span", { className: "truncate" }, p.label)))))),
+                    React.createElement("div", null,
+                        React.createElement("label", { className: "block text-[11px] font-bold uppercase tracking-wider text-[#C7B8A1] mb-1" }, "Why I Got It Wrong (Description)"),
+                        React.createElement("textarea", { rows: 2, value: activeItem.whyWrong, onChange: (e) => updateActiveItem({ whyWrong: e.target.value }), placeholder: "Describe the exact trap or mistake for this question...", className: "w-full px-3 py-2 rounded-xl bg-[#231F1C] border border-white/15 text-xs text-[#F7EFE2] placeholder-[#8A7968] focus:outline-none focus:border-[#ED6F63]" })),
+                    React.createElement("div", null,
+                        React.createElement("label", { className: "block text-[11px] font-bold uppercase tracking-wider text-[#C7B8A1] mb-1" }, "Correct Approach / Key Formula"),
+                        React.createElement("textarea", { rows: 2, value: activeItem.correctApproach, onChange: (e) => updateActiveItem({ correctApproach: e.target.value }), placeholder: "Write the right method or takeaway for this question...", className: "w-full px-3 py-2 rounded-xl bg-[#231F1C] border border-white/15 text-xs text-[#F7EFE2] placeholder-[#8A7968] focus:outline-none focus:border-[#ED6F63]" })),
+                    React.createElement("div", { className: "pt-2 flex items-center justify-end gap-2.5" },
+                        React.createElement("button", { type: "button", onClick: onClose, className: "px-4 py-2.5 rounded-xl bg-[#38322E] hover:bg-[#463F3A] text-xs font-semibold text-[#E6D8C3] cursor-pointer" }, "Cancel"),
+                        React.createElement("button", { type: "button", onClick: finalizeAndPin, className: "px-5 py-2.5 rounded-xl bg-[#ED6F63] hover:brightness-105 text-[#F7EFE2] text-xs font-bold shadow-lg shadow-[#ED6F63]/30 flex items-center gap-1.5 cursor-pointer" },
+                            React.createElement(Pin, { className: "w-4 h-4 -rotate-45" }),
+                            React.createElement("span", null, targetClassId
+                                ? queuedItems.length > 1
+                                    ? `Pin ${queuedItems.length} to Class & My Board`
+                                    : 'Pin to Class & My Board'
+                                : queuedItems.length > 1
+                                    ? `Pin ${queuedItems.length} Questions to Board`
+                                    : 'Pin to Corkboard'))))))));
+}
+// ============================================================================
+// MODAL: 3D CARD FLIP & INSPECTOR
+// ============================================================================
+function CardInspectorModal({ card, onClose, onUpdate, onDelete, onShare }) {
+    const [flipped, setFlipped] = useState(false);
+    const [whyWrong, setWhyWrong] = useState(card.whyWrong || '');
+    const [correctApproach, setCorrectApproach] = useState(card.correctApproach || '');
+    const [mastered, setMastered] = useState(Boolean(card.mastered));
+    const [solutionImage, setSolutionImage] = useState(card.solutionImage || '');
+    const handleSolutionUpload = (e) => {
+        const file = e.target.files?.[0];
+        if (!file)
+            return;
+        const reader = new FileReader();
+        reader.onload = (ev) => setSolutionImage(ev.target.result);
+        reader.readAsDataURL(file);
+    };
+    const handleSaveChanges = () => {
+        onUpdate({
+            ...card,
+            whyWrong,
+            correctApproach,
+            mastered,
+            solutionImage
+        });
+        onClose();
+    };
+    return (React.createElement("div", { className: "fixed inset-0 z-50 bg-[#1B1715]/80 backdrop-blur-sm flex items-center justify-center p-4" },
+        React.createElement("div", { className: "max-w-2xl w-full" },
+            React.createElement("div", { className: "flex items-center justify-between mb-3 px-1" },
+                React.createElement("div", { className: "flex items-center gap-2" },
+                    React.createElement("button", { onClick: () => setFlipped(false), className: `px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${!flipped ? 'bg-[#ED6F63] text-[#F7EFE2]' : 'bg-[#2D2926] text-[#C7B8A1] hover:text-[#F7EFE2]'}` }, "Front: Question"),
+                    React.createElement("button", { onClick: () => setFlipped(true), className: `px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${flipped ? 'bg-[#ED6F63] text-[#F7EFE2]' : 'bg-[#2D2926] text-[#C7B8A1] hover:text-[#F7EFE2]'}` }, "Back: Mistake & Solution")),
+                React.createElement("button", { onClick: onClose, className: "p-2 rounded-xl bg-[#2D2926] text-[#C7B8A1] hover:text-[#F7EFE2] cursor-pointer" },
+                    React.createElement(X, { className: "w-5 h-5" }))),
+            React.createElement("div", { className: "bg-[#EDE2CE] text-[#2D2926] rounded-2xl shadow-2xl border border-[#2D2926]/20 overflow-hidden" }, !flipped ? (
+            /* FRONT SIDE */
+            React.createElement("div", { className: "p-6" },
+                React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 mb-3" },
+                    React.createElement("div", { className: "flex items-center gap-2" },
+                        React.createElement("span", { className: "px-2.5 py-1 rounded-md bg-[#2D2926] text-[#F7EFE2] text-xs font-bold uppercase" }, card.subject),
+                        React.createElement("span", { className: "px-2.5 py-1 rounded-full bg-[#ED6F63]/20 text-[#9E352B] text-xs font-bold" }, card.mistakeType)),
+                    React.createElement("button", { onClick: () => setMastered(!mastered), className: `px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 border cursor-pointer transition-all ${mastered
+                            ? 'bg-emerald-700 text-[#F7EFE2] border-emerald-700'
+                            : 'bg-[#E3D5BD] text-[#4F433A] border-[#2D2926]/20 hover:border-emerald-700'}` },
+                        React.createElement(CheckCircle2, { className: "w-3.5 h-3.5" }),
+                        React.createElement("span", null, mastered ? 'Mastered' : 'Mark as Mastered'))),
+                React.createElement("h2", { className: "text-lg font-extrabold text-[#2D2926] mb-3" }, card.chapter),
+                React.createElement("div", { className: "rounded-xl overflow-hidden border border-[#2D2926]/20 bg-[#E3D5BD] max-h-[360px] flex items-center justify-center" },
+                    React.createElement("img", { src: card.imageUrl, alt: card.chapter, className: "max-h-[360px] w-auto object-contain" })),
+                React.createElement("div", { className: "mt-4 flex items-center justify-between pt-3 border-t border-[#2D2926]/15" },
+                    React.createElement("button", { onClick: () => onDelete(card.id), className: "text-xs font-semibold text-red-700 hover:text-red-800 flex items-center gap-1 cursor-pointer" },
+                        React.createElement(Trash2, { className: "w-3.5 h-3.5" }),
+                        " Unpin & Delete"),
+                    React.createElement("div", { className: "flex items-center gap-2" },
+                        React.createElement("button", { onClick: onShare, className: "px-3.5 py-2 rounded-xl bg-[#E3D5BD] hover:bg-[#D8C7AA] text-[#2D2926] text-xs font-bold flex items-center gap-1.5 cursor-pointer" },
+                            React.createElement(Share2, { className: "w-3.5 h-3.5" }),
+                            " Post to Class"),
+                        React.createElement("button", { onClick: () => setFlipped(true), className: "px-4 py-2 rounded-xl bg-[#2D2926] hover:bg-[#ED6F63] text-[#F7EFE2] text-xs font-bold transition-colors cursor-pointer" }, "Flip to Solution & Notes \u2192"))))) : (
+            /* BACK SIDE */
+            React.createElement("div", { className: "p-6 space-y-4" },
+                React.createElement("div", null,
+                    React.createElement("label", { className: "block text-xs font-extrabold uppercase tracking-wider text-[#ED6F63] mb-1" }, "Why I Got It Wrong"),
+                    React.createElement("textarea", { rows: 3, value: whyWrong, onChange: (e) => setWhyWrong(e.target.value), className: "w-full p-3 rounded-xl bg-[#E3D5BD] border border-[#2D2926]/20 text-xs text-[#2D2926] focus:outline-none focus:border-[#ED6F63]", placeholder: "Write down the exact conceptual trap or calculation slip..." })),
+                React.createElement("div", null,
+                    React.createElement("label", { className: "block text-xs font-extrabold uppercase tracking-wider text-emerald-800 mb-1" }, "Correct Approach & Formula Takeaway"),
+                    React.createElement("textarea", { rows: 3, value: correctApproach, onChange: (e) => setCorrectApproach(e.target.value), className: "w-full p-3 rounded-xl bg-[#E3D5BD] border border-[#2D2926]/20 text-xs text-[#2D2926] focus:outline-none focus:border-[#ED6F63]", placeholder: "Write the step-by-step method or short trick..." })),
+                React.createElement("div", null,
+                    React.createElement("div", { className: "flex items-center justify-between mb-1.5" },
+                        React.createElement("label", { className: "text-xs font-extrabold uppercase tracking-wider text-[#5C4D42]" }, "Handwritten Solution Photo (Optional)"),
+                        React.createElement("label", { className: "text-xs font-bold text-[#ED6F63] hover:underline cursor-pointer" },
+                            "+ Upload Photo",
+                            React.createElement("input", { type: "file", accept: "image/*", onChange: handleSolutionUpload, className: "hidden" }))),
+                    solutionImage ? (React.createElement("div", { className: "relative rounded-xl overflow-hidden border border-[#2D2926]/20 max-h-40 bg-[#E3D5BD] flex justify-center" },
+                        React.createElement("img", { src: solutionImage, alt: "Solution", className: "max-h-40 object-contain" }),
+                        React.createElement("button", { onClick: () => setSolutionImage(''), className: "absolute top-2 right-2 p-1 rounded-full bg-[#2D2926]/85 text-[#F7EFE2] cursor-pointer" },
+                            React.createElement(X, { className: "w-3.5 h-3.5" })))) : (React.createElement("div", { className: "p-3 rounded-xl border border-dashed border-[#2D2926]/25 text-center text-[11px] text-[#6E5D4F]" }, "No handwritten solution photo attached yet."))),
+                React.createElement("div", { className: "pt-3 border-t border-[#2D2926]/15 flex items-center justify-between" },
+                    React.createElement("button", { onClick: () => setFlipped(false), className: "text-xs font-bold text-[#5C4D42] hover:text-[#2D2926] cursor-pointer" }, "\u2190 Back to Question"),
+                    React.createElement("button", { onClick: handleSaveChanges, className: "px-5 py-2.5 rounded-xl bg-[#ED6F63] hover:brightness-105 text-[#F7EFE2] text-xs font-bold shadow cursor-pointer" }, "Save Changes"))))))));
+}
+
+import {createRoot} from 'https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1';createRoot(document.getElementById('root')).render(React.createElement(App));</script><script>if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(console.error);</script></body></html>
