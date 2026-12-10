@@ -1,5 +1,38 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pinboard JEE</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2D2926"><script src="https://cdn.tailwindcss.com"></script><style>body{margin:0}</style></head><body><div id="root"></div><div id="storage-warning" role="alert" style="display:none;position:fixed;bottom:12px;left:12px;right:12px;background:#9b2929;color:white;padding:12px;z-index:99999">Storage is full or unavailable. Recent changes may not be saved.</div><script>window.addEventListener("pinboard-storage-error",()=>document.getElementById("storage-warning").style.display="block");</script><script type="module">import React, { useState, useEffect, useRef } from 'https://esm.sh/react@18.3.1';
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pinboard JEE Cloud Beta</title><link rel="manifest" href="/manifest.webmanifest"><script src="https://cdn.tailwindcss.com"></script><style>body{margin:0}</style></head><body><div id="root"></div><script type="module">import React, { useState, useEffect, useRef } from 'https://esm.sh/react@18.3.1';
 import { Pin, Plus, Search, ZoomIn, ZoomOut, RotateCcw, Camera, Clipboard, Upload, CheckCircle2, X, Users, Copy, Check, MessageSquare, ThumbsUp, Eye, EyeOff, LayoutGrid, Layers, Share2, BookmarkPlus, Trash2, RotateCw, Contrast, Send, AlertCircle, LogOut, Hand, Sparkles, PanelLeftClose, PanelLeftOpen } from 'https://esm.sh/lucide-react@0.468.0?deps=react@18.3.1';
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+const db=createClient('https://iilmqeyzotwxtaomrbwo.supabase.co','sb_publishable_ZI2zdyq1YTCZ3ozRtABu9A_0fH25Rwj');
+const bucket=db.storage.from('pinboard-questions');
+const h=React.createElement;
+let cloudUser=null, initialCards=[], persisted=new Map(), queue=Promise.resolve();
+const check=r=>{if(r.error)throw r.error;return r.data};
+async function compress(src){
+ const img=new Image(); img.src=src; await img.decode();
+ const scale=Math.min(1,2000/Math.max(img.width,img.height));
+ const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ let blob;for(const q of [.88,.78,.68,.58]){blob=await new Promise(r=>c.toBlob(r,'image/webp',q));if(blob&&blob.size<=150000)break;}
+ if(!blob||blob.size>1000000)throw Error('Image too large after compression; crop the question and retry.');return blob;
+}
+async function loadCards(){
+ const rows=check(await db.from('questions').select('*').order('created_at',{ascending:false}));
+ persisted=new Map();return Promise.all(rows.map(async row=>{const card={...row.card_data,id:row.id};for(const k of ['imageUrl','solutionImage']){if(card[k]){const path=card[k];card[k]=URL.createObjectURL(check(await bucket.download(path)));}}persisted.set(card.id,{card:JSON.stringify(card),data:row.card_data});return card;}));
+}
+async function syncCards(cards){
+ for(const card of cards){const old=persisted.get(card.id);if(old?.card===JSON.stringify(card))continue;
+ const data={...card};const uploaded=[];
+ try{for(const k of ['imageUrl','solutionImage']){if(!card[k]){delete data[k];continue;}if(old&&JSON.parse(old.card)[k]===card[k]){data[k]=old.data[k];continue;}
+ const blob=await compress(card[k]);const path=cloudUser.id+'/'+crypto.randomUUID()+'.webp';check(await bucket.upload(path,blob,{contentType:blob.type}));uploaded.push(path);data[k]=path;}
+ check(await db.from('questions').upsert({id:card.id,user_id:cloudUser.id,subject:card.subject,chapter:card.chapter,card_data:data,image_path:data.imageUrl||null,position_x:card.x,position_y:card.y}));persisted.set(card.id,{card:JSON.stringify(card),data});
+ }catch(e){if(uploaded.length)await bucket.remove(uploaded);throw e;}
+ if(old){const obsolete=['imageUrl','solutionImage'].map(k=>old.data[k]).filter(x=>x&&!Object.values(data).includes(x));if(obsolete.length)await bucket.remove(obsolete);}
+ }
+ for(const [id,old] of persisted){if(cards.some(c=>c.id===id))continue;check(await db.from('questions').delete().eq('id',id));persisted.delete(id);const paths=[old.data.imageUrl,old.data.solutionImage].filter(Boolean);if(paths.length)await bucket.remove(paths);}
+}
+function status(t){const el=document.getElementById('cloud-status');if(el)el.textContent=t;}
+function schedule(cards){status('Saving…');queue=queue.catch(()=>{}).then(()=>syncCards(cards)).then(()=>status('Saved to cloud')).catch(e=>{status('Save failed: '+e.message+' — keep this tab open and retry');throw e;});queue.catch(()=>{});}
+function Gate(){const [state,setState]=useState('Loading…');const [ready,setReady]=useState(false);useEffect(()=>{(async()=>{try{const session=check(await db.auth.getSession()).session;if(!session){setState('Sign in');return;}cloudUser=session.user;initialCards=await loadCards();setReady(true);}catch(e){setState('Unable to load: '+e.message);}})();},[]);return ready?h(React.Fragment,null,h('div',{style:{position:'fixed',bottom:8,right:8,zIndex:99999,background:'#2D2926',color:'white',padding:8,borderRadius:8,fontSize:12}},h('span',{id:'cloud-status'},'Cloud connected'), ' · ',h('button',{onClick:async()=>{try{await queue;check(await db.auth.signOut());location.reload();}catch(e){alert(e.message);}}},'Sign out')),h(App)):h('main',{style:{minHeight:'100vh',background:'#2D2926',color:'#F7EFE2',display:'grid',placeContent:'center',gap:20,textAlign:'center'}},h('h1',{style:{fontSize:32}},'Pinboard JEE'),h('p',null,state),h('button',{style:{background:'#fff',color:'#222',padding:14,borderRadius:10},onClick:async()=>{try{check(await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}}));}catch(e){setState(e.message);}}},'Continue with Google'));}
+
 // ============================================================================
 // JEE SYLLABUS DATA & INITIAL SAMPLE CARDS
 // ============================================================================
@@ -312,41 +345,9 @@ function App() {
     const [hoveredTab, setHoveredTab] = useState(null);
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     // Personal Error Cards State
-    const [errors, setErrors] = useState(() => {
-        try {
-            const saved = localStorage.getItem('pinboard_jee_errors_v3');
-            return saved ? JSON.parse(saved) : SAMPLE_CARDS;
-        }
-        catch {
-            return SAMPLE_CARDS;
-        }
-    });
-    // Classes State
-    const [classes, setClasses] = useState(() => {
-        try {
-            const saved = localStorage.getItem('pinboard_jee_classes_v3');
-            return saved ? JSON.parse(saved) : INITIAL_CLASSES;
-        }
-        catch {
-            return INITIAL_CLASSES;
-        }
-    });
-    useEffect(() => {
-        try {
-            localStorage.setItem('pinboard_jee_errors_v3', JSON.stringify(errors));
-        }
-        catch {
-            console.error("Unable to save board: browser storage unavailable or full"); window.dispatchEvent(new Event("pinboard-storage-error"));
-        }
-    }, [errors]);
-    useEffect(() => {
-        try {
-            localStorage.setItem('pinboard_jee_classes_v3', JSON.stringify(classes));
-        }
-        catch {
-            console.error("Unable to save board: browser storage unavailable or full"); window.dispatchEvent(new Event("pinboard-storage-error"));
-        }
-    }, [classes]);
+    const [errors, setErrors] = useState(()=>initialCards);
+    const [classes, setClasses] = useState([]);
+    useEffect(()=>{schedule(errors);},[errors]);
     // Corkboard Controls & Panning State
     const [boardFilterSubject, setBoardFilterSubject] = useState('All');
     const [boardLayout, setBoardLayout] = useState('freeform'); // 'freeform' | 'columns'
@@ -457,7 +458,7 @@ function App() {
         const createdClassCards = [];
         const activeCls = targetClassId ? classes.find((c) => c.id === targetClassId) : null;
         itemsArray.forEach((itemData, idx) => {
-            const newId = `err-${Date.now()}-${idx}`;
+            const newId = crypto.randomUUID();
             const personalPos = findOpenBoardSlot([...errors, ...createdPersonalCards], idx);
             const newCard = {
                 ...itemData,
@@ -673,7 +674,7 @@ function App() {
     const handleCloneClassCardToPersonal = (classCard) => {
         const pos = findOpenBoardSlot(errors, 0);
         const cloned = {
-            id: `err-${Date.now()}`,
+            id: crypto.randomUUID(),
             subject: classCard.subject,
             chapter: classCard.chapter,
             mistakeType: classCard.mistakeType,
@@ -770,7 +771,7 @@ function App() {
                     const navItems = [
                         { id: 'corkboard', label: 'My Corkboard', icon: LayoutGrid, badge: errors.length },
                         { id: 'feed', label: 'All Errors Vault', icon: Layers, badge: unresolvedCount },
-                        { id: 'classes', label: 'Class Boards', icon: Users, badge: classes.length }
+                        
                     ];
                     const activeIndex = navItems.findIndex((i) => i.id === activeTab);
                     const hoveredIndex = hoveredTab ? navItems.findIndex((i) => i.id === hoveredTab) : -1;
@@ -1819,7 +1820,7 @@ function CardInspectorModal({ card, onClose, onUpdate, onDelete, onShare }) {
                         React.createElement(Trash2, { className: "w-3.5 h-3.5" }),
                         " Unpin & Delete"),
                     React.createElement("div", { className: "flex items-center gap-2" },
-                        React.createElement("button", { onClick: onShare, className: "px-3.5 py-2 rounded-xl bg-[#E3D5BD] hover:bg-[#D8C7AA] text-[#2D2926] text-xs font-bold flex items-center gap-1.5 cursor-pointer" },
+                        React.createElement("button", { onClick: () => alert("Shared boards are not enabled in this beta yet."), className: "px-3.5 py-2 rounded-xl bg-[#E3D5BD] hover:bg-[#D8C7AA] text-[#2D2926] text-xs font-bold flex items-center gap-1.5 cursor-pointer" },
                             React.createElement(Share2, { className: "w-3.5 h-3.5" }),
                             " Post to Class"),
                         React.createElement("button", { onClick: () => setFlipped(true), className: "px-4 py-2 rounded-xl bg-[#2D2926] hover:bg-[#ED6F63] text-[#F7EFE2] text-xs font-bold transition-colors cursor-pointer" }, "Flip to Solution & Notes \u2192"))))) : (
@@ -1846,4 +1847,4 @@ function CardInspectorModal({ card, onClose, onUpdate, onDelete, onShare }) {
                     React.createElement("button", { onClick: handleSaveChanges, className: "px-5 py-2.5 rounded-xl bg-[#ED6F63] hover:brightness-105 text-[#F7EFE2] text-xs font-bold shadow cursor-pointer" }, "Save Changes"))))))));
 }
 
-import {createRoot} from 'https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1';createRoot(document.getElementById('root')).render(React.createElement(App));</script><script>if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(console.error);</script></body></html>
+import {createRoot} from 'https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1';createRoot(document.getElementById('root')).render(React.createElement(Gate));</script></body></html>
